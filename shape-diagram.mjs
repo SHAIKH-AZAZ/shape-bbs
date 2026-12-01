@@ -56,6 +56,12 @@ function selfcheck() {
 
   for (const btn of ['btn-copy-svg', 'btn-download-svg', 'btn-download-png']) ok(ids.has(btn), `export button #${btn}`);
 
+  // Side inclination rows are looked up with template ids, so the scan above can't see them
+  for (const k of ['l1', 'l3']) {
+    for (const id of [`row-angle-${k}`, `num-angle-${k}`, `range-angle-${k}`]) ok(ids.has(id), `inclination #${id}`);
+    ok(html.includes(`data-leg="${k}" data-angle="90"`), `inclination presets for ${k}`);
+  }
+
   console.log(`selfcheck ok (${n} checks)`);
 }
 

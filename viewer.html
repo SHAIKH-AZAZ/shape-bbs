@@ -372,6 +372,46 @@
         </div>
       </div>
 
+      <!-- Side inclination, one per side leg (U: L1 + L3, L: L1, long L: its leg) -->
+      <div id="card-angle" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <h2 class="text-sm font-bold text-slate-900 tracking-tight">📐 Side Inclination</h2>
+        <div id="row-angle-l1" class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> L1 side</span>
+            <div class="flex items-center gap-1">
+              <input id="num-angle-l1" type="number" min="15" max="165" step="5" value="90" class="w-16 px-2 py-0.5 text-right font-bold text-slate-800 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 text-xs mono">
+              <span class="text-slate-500 text-xs">°</span>
+            </div>
+          </div>
+          <input id="range-angle-l1" type="range" min="15" max="165" step="5" value="90" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
+          <div class="grid grid-cols-5 gap-2">
+            <button data-leg="l1" data-angle="30" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">30°</button>
+            <button data-leg="l1" data-angle="45" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">45°</button>
+            <button data-leg="l1" data-angle="60" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">60°</button>
+            <button data-leg="l1" data-angle="90" class="angle-btn py-1 text-xs font-bold rounded-lg border border-blue-500 bg-blue-50 text-blue-700 hover:bg-slate-100">90°</button>
+            <button data-leg="l1" data-angle="135" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">135°</button>
+          </div>
+        </div>
+        <div id="row-angle-l3" class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-slate-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> L3 side</span>
+            <div class="flex items-center gap-1">
+              <input id="num-angle-l3" type="number" min="15" max="165" step="5" value="90" class="w-16 px-2 py-0.5 text-right font-bold text-slate-800 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 text-xs mono">
+              <span class="text-slate-500 text-xs">°</span>
+            </div>
+          </div>
+          <input id="range-angle-l3" type="range" min="15" max="165" step="5" value="90" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
+          <div class="grid grid-cols-5 gap-2">
+            <button data-leg="l3" data-angle="30" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">30°</button>
+            <button data-leg="l3" data-angle="45" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">45°</button>
+            <button data-leg="l3" data-angle="60" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">60°</button>
+            <button data-leg="l3" data-angle="90" class="angle-btn py-1 text-xs font-bold rounded-lg border border-blue-500 bg-blue-50 text-blue-700 hover:bg-slate-100">90°</button>
+            <button data-leg="l3" data-angle="135" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">135°</button>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 leading-snug">Angle between each side leg and the base line's run-on: 90° = square leg, below 90° the leg leans outward, above 90° it leans back in.</p>
+      </div>
+
       <!-- Typography & Label Customizer -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
         <h2 class="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
@@ -491,6 +531,8 @@
       theme: 'black', // 'blue', 'red', 'black', 'green'
       barThickness: 5,
       bendRadius: 4,
+      angleL1: 90,               // side inclination of the L1 leg (U / L / long L); 90 = square
+      angleL3: 90,               // side inclination of the L3 leg (U / long L)
       viewWidth: 1000,
       viewHeight: 500,
       aspectRatio: 2.0,
@@ -616,6 +658,8 @@
       const s = state.shape;
       const cont = s.startsWith('cont-');
       document.getElementById('card-legs').hidden = cont;
+      document.getElementById('card-angle').hidden = !isBendable(s);
+      if (isBendable(s)) for (const k of ['l1', 'l3']) document.getElementById(`row-angle-${k}`).hidden = !sideLegs(s).includes(k);
       document.getElementById('card-cont').hidden = !cont;
       if (cont) {
         totalLengthVal.textContent = `${Math.min(state.bars, state.spans)} bars · ${state.spans} spans`;
@@ -635,9 +679,9 @@
         ['span-break', 'tri-tie', 'trap-tie', 'circ-tie'].includes(s) ? [0, '—', '—'] :
         s === 'straight-3' ? [3, `${l2} mm`, '0 bends'] :
         s.startsWith('stirrup') ? [3, `${2 * (l2 + l3) + 2 * l1} mm`, '4 corners + 2 × 135° hooks'] :
-        s.startsWith('lx-') ? [3, `${l2 + state[state.lxLeg]} mm`, '1 × 90° bend'] :
-        s.startsWith('l-') ? [2, `${l1 + l2} mm`, '1 × 90° bend'] :
-        [3, `${l1 + l2 + l3} mm`, '2 × 90° bends'];   // u-up, u-down
+        s.startsWith('lx-') ? [3, `${l2 + state[state.lxLeg]} mm`, `1 × ${angleOf(state.lxLeg)}° bend`] :
+        s.startsWith('l-') ? [2, `${l1 + l2} mm`, `1 × ${state.angleL1}° bend`] :
+        [3, `${l1 + l2 + l3} mm`, state.angleL1 === state.angleL3 ? `2 × ${state.angleL1}° bends` : `${state.angleL1}° + ${state.angleL3}° bends`];   // u-up, u-down
       document.getElementById('card-legs').hidden = legs === 0;
       [rowL1, rowL2, rowL3].forEach((row, i) => { row.style.display = i < legs ? 'block' : 'none'; });
       [labelInputL1, labelInputL2, labelInputL3].forEach((el, i) => { el.disabled = i >= legs; });
@@ -683,6 +727,80 @@
       return [P[0] + dx * t + (dy / l) * off, P[1] + dy * t - (dx / l) * off];
     }
 
+    // Shapes whose side legs take the Side Inclination setting
+    const isBendable = s => s.startsWith('u-') || s.startsWith('l-') || s.startsWith('lx-');
+    // Which side legs a bendable shape has, by length key; each has its own inclination
+    const sideLegs = s => s.startsWith('u-') ? ['l1', 'l3'] : s.startsWith('l-') ? ['l1'] : [state.lxLeg];
+    const angleOf = k => state[k === 'l1' ? 'angleL1' : 'angleL3'];
+
+    // Open polyline with each inner corner rounded by radius r
+    // (tangent length r·tan(θ/2) for a θ° bend, clamped to half of either side)
+    function filletPath(pts, r) {
+      let d = `M ${pts[0][0]} ${pts[0][1]}`;
+      for (let i = 1; i < pts.length - 1; i++) {
+        const P = pts[i - 1], C = pts[i], N = pts[i + 1];
+        const la = Math.hypot(P[0] - C[0], P[1] - C[1]), lb = Math.hypot(N[0] - C[0], N[1] - C[1]);
+        const ua = [(P[0] - C[0]) / la, (P[1] - C[1]) / la], ub = [(N[0] - C[0]) / lb, (N[1] - C[1]) / lb];
+        const half = Math.acos(Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1]))) / 2;   // half the inside angle
+        const t = Math.min(r / Math.tan(half), la / 2, lb / 2), rr = t * Math.tan(half);
+        const sweep = (-ua[0]) * ub[1] - (-ua[1]) * ub[0] > 0 ? 1 : 0;
+        d += ` L ${C[0] + ua[0] * t} ${C[1] + ua[1] * t} A ${rr} ${rr} 0 0 ${sweep} ${C[0] + ub[0] * t} ${C[1] + ub[1] * t}`;
+      }
+      const E = pts[pts.length - 1];
+      return d + ` L ${E[0]} ${E[1]}`;
+    }
+
+    // U / L / long-L bar with at least one side leg not square. The base L2 stays horizontal; each leg turns its
+    // own inclination θ (angleL1 / angleL3) away from the base's straight-on direction (θ < 90 opens outward,
+    // θ > 90 folds back in).
+    // Leg labels sit beside the sloped leg, outside the bar; the angle itself is not printed.
+    function renderBentBar(R, fs, strokeW) {
+      const s = state.shape, colors = state.colors;
+      let vert, legs, endKey = null;               // vert: -1 legs point up, 1 down; side: -1 left end, 1 right end
+      if (s.startsWith('u-')) { vert = s === 'u-up' ? -1 : 1; legs = [{ side: -1, key: 'l1' }, { side: 1, key: 'l3' }]; }
+      else if (s.startsWith('l-')) { vert = s.startsWith('l-up') ? -1 : 1; legs = [{ side: s.endsWith('left') ? -1 : 1, key: 'l1' }]; }
+      else {
+        vert = state.lxFlip ? -1 : 1;
+        legs = [{ side: s === 'lx-right' ? 1 : -1, key: state.lxLeg }];
+        endKey = state.lxLeg === 'l3' ? 'l1' : 'l3';
+      }
+      const legPx = k => Math.max(60, Math.min(280, (state[k] / 1200) * 280));
+      // legs folding back in must not reach each other / the far end
+      for (const g of legs) { const th = angleOf(g.key) * Math.PI / 180; g.c = Math.cos(th); g.sn = Math.sin(th); }
+      const inward = legs.reduce((sum, g) => sum + Math.max(0, -g.c) * legPx(g.key), 0);
+      const base = Math.max(200, Math.min(700, (state.l2 / 1600) * 700), inward + 140);
+      const y = 270, xs = (state.viewWidth - base) / 2, xe = xs + base;
+      for (const g of legs) {
+        g.C = [g.side < 0 ? xs : xe, y];
+        g.d = [g.side * g.c, vert * g.sn];                       // unit direction from the corner along the leg
+        g.E = [g.C[0] + g.d[0] * legPx(g.key), g.C[1] + g.d[1] * legPx(g.key)];
+        g.n = [g.side * g.sn, -vert * g.c];                      // unit normal on the outer side of the leg
+      }
+      const L = legs.find(g => g.side < 0), Rt = legs.find(g => g.side > 0);
+      const pathD = filletPath([...(L ? [L.E] : []), [xs, y], [xe, y], ...(Rt ? [Rt.E] : [])], R);
+
+      const isBelow = vert < 0;
+      let html = makeHorizontalDimension(xs, xe, y + (isBelow ? 32 : -32), getLabelText('l2', state.l2), colors, fs, isBelow, y);
+      const line = (a, b) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${colors.dimColor}" stroke-width="${colors.dimLineWidth}" stroke-linecap="round" />`;
+      const at = (P, v, k) => [P[0] + v[0] * k, P[1] + v[1] * k];
+      for (const g of legs) {
+        // aligned dimension 34 px off the leg, label 12 px past it
+        if (state.showDims) {
+          const a = at(g.C, g.n, 34), b = at(g.E, g.n, 34);
+          html += line(at(a, g.n, -14), at(a, g.n, 14)) + line(at(b, g.n, -14), at(b, g.n, 14)) + dimArrow(a[0], a[1], b[0], b[1]);
+        }
+        const M = at([(g.C[0] + g.E[0]) / 2, (g.C[1] + g.E[1]) / 2], g.n, 46);
+        const side = Math.abs(g.n[0]) > 0.35;
+        html += svgText(M[0], M[1], getLabelText(g.key, state[g.key]), fs,
+          side ? (g.n[0] < 0 ? 'end' : 'start') : 'middle', side ? 'central' : (g.n[1] < 0 ? 'auto' : 'hanging'));
+      }
+      if (endKey) {
+        const free = Rt ? xs + base * 0.13 : xe - base * 0.13;
+        html += svgText(free, y + vert * (strokeW / 2 + 14), getLabelText(endKey, state[endKey]), fs, 'middle', vert > 0 ? 'hanging' : 'auto');
+      }
+      return { pathD, html };
+    }
+
     // Main Renderer: Dynamically builds the SVG string
     function renderDiagram() {
       updateLegVisibility();
@@ -700,7 +818,10 @@
       let dimensionsHtml = '';
 
       // Determine bounding box allocations based on shape
-      if (state.shape === 'u-up' || state.shape === 'u-down') {
+      if (isBendable(state.shape) && sideLegs(state.shape).some(k => angleOf(k) !== 90)) {
+        ({ pathD, html: dimensionsHtml } = renderBentBar(R, fs, strokeW));
+
+      } else if (state.shape === 'u-up' || state.shape === 'u-down') {
         // Both L1, L2, L3 active
         const maxH = 280;
         // Leave room for the side labels (dim line 34 + gap 12 + label + 8 margin) so they stay on canvas
@@ -1255,6 +1376,25 @@
       state.beamId = e.target.value.trim();
       renderDiagram();
     });
+
+    // Side inclination per leg: number box, slider and preset buttons all drive state.angleL1 / angleL3
+    for (const k of ['l1', 'l3']) {
+      const prop = k === 'l1' ? 'angleL1' : 'angleL3';
+      const num = document.getElementById(`num-angle-${k}`), range = document.getElementById(`range-angle-${k}`);
+      const btns = document.querySelectorAll(`.angle-btn[data-leg="${k}"]`);
+      const mark = () => btns.forEach(b => {
+        const on = Number(b.dataset.angle) === state[prop];
+        b.classList.toggle('bg-blue-50', on); b.classList.toggle('border-blue-500', on); b.classList.toggle('text-blue-700', on);
+        b.classList.toggle('bg-slate-50', !on); b.classList.toggle('text-slate-600', !on);
+      });
+      syncInput(num, range, prop);   // updates state and redraws
+      [num, range].forEach(el => el.addEventListener('input', mark));
+      btns.forEach(b => b.addEventListener('click', () => {
+        state[prop] = num.value = range.value = Number(b.dataset.angle);
+        mark();
+        renderDiagram();
+      }));
+    }
 
     // Dimension lines toggle
     document.getElementById('show-dims').addEventListener('change', (e) => {
