@@ -1,0 +1,12 @@
+{
+  "name": "shape-diagram",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rebar shape diagram generator: draw U / L / straight bars with L1-L3 labels and export PNG/SVG for the Shapes master.",
+  "main": "shape-diagram.mjs",
+  "scripts": {
+    "start": "node shape-diagram.mjs serve",
+    "check": "node shape-diagram.mjs selfcheck"
+  }
+}

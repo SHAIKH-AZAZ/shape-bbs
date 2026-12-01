@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rebar & BBS Shape Diagram Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    input[type=range] { accent-color: #2563eb; }
+    .shape-card.active {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      box-shadow: 0 0 0 2px #3b82f6;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col p-3 md:p-6 lg:p-8">
+
+  <!-- Header -->
+  <header class="max-w-7xl w-full mx-auto mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div>
+      <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+        <span>🏗️ Rebar BBS Diagram Generator</span>
+        <span class="text-xs bg-blue-100 text-blue-800 font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Engineering CAD</span>
+      </h1>
+      <p class="text-sm text-slate-500 mt-1">
+        Interactive standard bending schedule shapes with proportional length rendering, bold labels, and high-res exports.
+      </p>
+    </div>
+    
+    <!-- Top Action Buttons -->
+    <div class="flex items-center gap-2 self-start md:self-auto">
+      <button id="btn-copy-svg" class="px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg shadow-sm transition flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+        Copy SVG
+      </button>
+      <button id="btn-download-svg" class="px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg shadow-sm transition flex items-center gap-1.5">
+        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+        Save SVG
+      </button>
+      <button id="btn-download-png" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-md shadow-blue-500/20 transition flex items-center gap-1.5 active:scale-95">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+        Export PNG (2000px)
+      </button>
+    </div>
+  </header>
+
+  <!-- Shape Selector Strip -->
+  <section class="max-w-7xl w-full mx-auto mb-6 bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-sm">
+    <div class="flex items-center justify-between mb-2.5 px-1">
+      <span class="text-xs font-bold tracking-wider text-slate-500 uppercase">Select Rebar Shape:</span>
+      <span id="active-shape-name" class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">U-Shape Up (Standard)</span>
+    </div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2" id="shape-selector">
+      <!-- Shape 1: U-Up -->
+      <button data-shape="u-up" class="shape-card active p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 12 10 L 12 28 A 4 4 0 0 0 16 32 L 44 32 A 4 4 0 0 0 48 28 L 48 10" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">U-Up</span>
+      </button>
+      <!-- Shape 2: U-Down -->
+      <button data-shape="u-down" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 12 30 L 12 12 A 4 4 0 0 1 16 8 L 44 8 A 4 4 0 0 1 48 12 L 48 30" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">U-Down</span>
+      </button>
+      <!-- Shape 3: L-Up-Left -->
+      <button data-shape="l-up-left" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 14 8 L 14 28 A 4 4 0 0 0 18 32 L 50 32" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">L Up-Left</span>
+      </button>
+      <!-- Shape 4: L-Down-Left -->
+      <button data-shape="l-down-left" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 14 32 L 14 12 A 4 4 0 0 1 18 8 L 50 8" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">L Down-Left</span>
+      </button>
+      <!-- Shape 5: L-Up-Right -->
+      <button data-shape="l-up-right" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 10 32 L 42 32 A 4 4 0 0 0 46 28 L 46 8" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">L Up-Right</span>
+      </button>
+      <!-- Shape 6: L-Down-Right -->
+      <button data-shape="l-down-right" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 10 8 L 42 8 A 4 4 0 0 1 46 12 L 46 32" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">L Down-Right</span>
+      </button>
+      <!-- Shape 7: Straight -->
+      <button data-shape="straight" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 8 20 L 52 20" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Straight</span>
+      </button>
+      <!-- Shape 8: Continuous beam top bars -->
+      <button data-shape="cont-top" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 6 22 V 10 H 34 M 26 15 H 54 V 27" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Cont. Top</span>
+      </button>
+      <!-- Shape 9: Continuous beam bottom bars -->
+      <button data-shape="cont-bottom" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 6 18 V 30 H 34 M 26 25 H 54 V 13" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Cont. Bottom</span>
+      </button>
+      <!-- Shape 15: Straight bar with L2 over it and L1 / L3 under its two ends -->
+      <button data-shape="straight-3" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 6 16 L 54 16" stroke-linecap="round"/>
+          <path d="M 9 27 h 7 M 44 27 h 7" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Straight L1·L2·L3</span>
+      </button>
+      <!-- Shape 10: Long L, leg right (L1 / L2 / L3) -->
+      <button data-shape="lx-right" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 6 12 H 50 V 32" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Long L-Right</span>
+      </button>
+      <!-- Shape 11: Long L, leg left (L1 / L2 / L3) -->
+      <button data-shape="lx-left" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 10 32 V 12 H 54" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Long L-Left</span>
+      </button>
+      <!-- Shape 12: Stirrup ring with 135° hooks (L1..L6) -->
+      <button data-shape="stirrup" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <rect x="12" y="7" width="36" height="26" rx="5"/>
+          <path d="M 18 7 l 8 8 M 12 13 l 8 8" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Outer Ring</span>
+      </button>
+      <!-- Shape 12b: Tall stirrup, hooks at the top-right corner, "L1 - L6" label -->
+      <button data-shape="stirrup-tall" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <rect x="21" y="3" width="18" height="34" rx="4"/>
+          <path d="M 34 3 l -6 6 M 39 8 l -6 6" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Inner Ring Y</span>
+      </button>
+      <!-- Shape 12c: Wide stirrup, hooks at the top-left corner, "L1 - L6" label -->
+      <button data-shape="stirrup-wide" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <rect x="5" y="11" width="50" height="20" rx="3"/>
+          <path d="M 10 11 l 7 6 M 5 16 l 7 6" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Inner Ring X</span>
+      </button>
+      <!-- Shape 12d: Triangular tie round three corner bars -->
+      <button data-shape="tri-tie" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M 22 18 L 13 18 L 44 4 V 36 L 13 22 L 22 22" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="11" cy="20" r="2.5"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Triangle Tie</span>
+      </button>
+      <!-- Shape 12e: Trapezoid tie, short side left, hooks at the top-left corner -->
+      <button data-shape="trap-tie" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M 16 14 L 46 3 V 37 L 16 26 Z M 19 13 l 9 4 M 16 17 l 9 4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Trapezoid Tie</span>
+      </button>
+      <!-- Shape 12f: Circular tie inside a round column -->
+      <button data-shape="circ-tie" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
+          <circle cx="30" cy="20" r="17" stroke-width="1.5"/>
+          <circle cx="30" cy="20" r="12"/>
+          <path d="M 21 13 l 4 3 M 19 16 l 4 3" stroke-linecap="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Circular Tie</span>
+      </button>
+      <!-- Shape 13: Link (single leg with 135° hooks) -->
+      <button data-shape="link" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+          <path d="M 35 12 L 31 6 Q 27 4 27 9 V 31 Q 27 36 31 34 L 35 28" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Link</span>
+      </button>
+      <!-- Shape 14: Span break at a column -->
+      <button data-shape="span-break" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
+        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M 3 20 H 57 M 24 8 V 33 M 36 8 V 33 M 20 8 H 28 V 4 L 32 12 V 8 H 40 M 20 33 H 28 V 29 L 32 37 V 33 H 40" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Span Break</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Main Content Grid -->
+  <div class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+
+    <!-- Interactive Live SVG Canvas (7 cols on lg) -->
+    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 md:p-6 flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Live Dimension Preview</span>
+        </div>
+        <!-- Aspect Ratio Quick Switch -->
+        <div class="flex items-center gap-1 text-xs">
+          <span class="text-slate-400 mr-1 hidden sm:inline">Ratio:</span>
+          <button data-ratio="2" class="ratio-btn px-2 py-1 bg-slate-100 font-medium text-slate-600 rounded hover:bg-slate-200 active">2:1</button>
+          <button data-ratio="1.77" class="ratio-btn px-2 py-1 font-medium text-slate-600 rounded hover:bg-slate-200">16:9</button>
+          <button data-ratio="2.4" class="ratio-btn px-2 py-1 font-medium text-slate-600 rounded hover:bg-slate-200">Wide</button>
+        </div>
+      </div>
+
+      <!-- Diagram Viewport Area -->
+      <div class="flex-1 min-h-[360px] md:min-h-[460px] flex items-center justify-center p-2 mt-3 bg-slate-50/70 border border-slate-200/80 rounded-xl relative overflow-hidden">
+        <!-- Blueprint subtle grid pattern -->
+        <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 20px 20px;"></div>
+        
+        <svg id="rebar-svg" viewBox="0 0 1000 500" class="w-full h-auto max-h-[500px] select-none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Dynamically populated via JavaScript -->
+        </svg>
+      </div>
+
+      <!-- Quick Info Bar -->
+      <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
+        <div class="flex items-center gap-3">
+          <span>Total Cut Length: <strong id="total-length-val" class="text-slate-800 mono font-bold">1400 mm</strong></span>
+          <span class="hidden sm:inline">|</span>
+          <span class="hidden sm:inline">Bends: <strong id="total-bends-val" class="text-slate-800">2 × 90°</strong></span>
+        </div>
+        <!-- Custom colors (a preset theme resets these) -->
+        <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
+          <label class="flex items-center gap-1 cursor-pointer">Bar <input id="color-bar" type="color" class="w-7 h-6 p-0 border border-slate-300 rounded cursor-pointer"></label>
+          <label class="flex items-center gap-1 cursor-pointer">Label <input id="color-text" type="color" class="w-7 h-6 p-0 border border-slate-300 rounded cursor-pointer"></label>
+          <label class="flex items-center gap-1 cursor-pointer">Lines <input id="color-dim" type="color" class="w-7 h-6 p-0 border border-slate-300 rounded cursor-pointer"></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parameter & Customization Controls (5 cols on lg) -->
+    <div class="lg:col-span-5 flex flex-col gap-5">
+
+      <!-- Continuous beam layout (only for the Cont. Top / Cont. Bottom shapes) -->
+      <div id="card-cont" hidden class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
+            <span>🏗️ Continuous Beam Layout</span>
+          </h2>
+          <span class="text-xs text-slate-400">Spans, bars, names</span>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-xs">
+          <label class="space-y-1">
+            <span class="block font-semibold text-slate-700">Spans</span>
+            <input id="cont-spans" type="number" min="1" max="8" value="4" class="w-full px-2 py-1 border border-slate-300 rounded font-bold text-slate-800 mono">
+          </label>
+          <label class="space-y-1">
+            <span class="block font-semibold text-slate-700">Bars</span>
+            <input id="cont-bars" type="number" min="1" max="8" value="3" class="w-full px-2 py-1 border border-slate-300 rounded font-bold text-slate-800 mono">
+          </label>
+          <label class="space-y-1">
+            <span class="block font-semibold text-slate-700">Beam ID</span>
+            <input id="cont-beam-id" type="text" maxlength="8" value="B1" class="w-full px-2 py-1 border border-slate-300 rounded font-bold text-slate-800 mono">
+          </label>
+        </div>
+        <p class="mt-3 text-[11px] text-slate-500 leading-snug">Top bars lap at mid-span, bottom bars lap at the column face. Laps are spread evenly over the spans; bars are capped at the span count.</p>
+      </div>
+
+      <!-- Long L options (only for Long L-Right / Long L-Left) -->
+      <div id="card-lx" hidden class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h2 class="text-sm font-bold text-slate-900 tracking-tight mb-3">📐 Long L Options</h2>
+        <label class="block space-y-1 text-xs">
+          <span class="block font-semibold text-slate-700">Name on the vertical leg</span>
+          <select id="lx-leg" class="w-full px-2 py-1 border border-slate-300 rounded font-semibold text-slate-800">
+            <option value="l3">L3 on the leg · L1 under the free end</option>
+            <option value="l1">L1 on the leg · L3 under the free end</option>
+          </select>
+        </label>
+        <label class="mt-3 flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <input id="lx-flip" type="checkbox" class="rounded"> Flip (leg points up, L2 label below)
+        </label>
+        <p class="mt-3 text-[11px] text-slate-500 leading-snug">The leg's height comes from that name's slider (L3 or L1). The name under the free end is a label only.</p>
+      </div>
+
+      <!-- Stirrup options (only for the Stirrup shape) -->
+      <div id="card-stirrup" hidden class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <h2 class="text-sm font-bold text-slate-900 tracking-tight mb-3">🔁 Stirrup Options</h2>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <label class="space-y-1">
+            <span class="block font-semibold text-slate-700">Hook corner</span>
+            <select id="stirrup-corner" class="w-full px-2 py-1 border border-slate-300 rounded font-semibold text-slate-800">
+              <option value="left">Top-left</option>
+              <option value="right">Top-right</option>
+            </select>
+          </label>
+          <label class="space-y-1">
+            <span class="block font-semibold text-slate-700">Hook labels</span>
+            <select id="stirrup-hook-label" class="w-full px-2 py-1 border border-slate-300 rounded font-semibold text-slate-800">
+              <option value="split">L1 and L6 apart</option>
+              <option value="joint">"L1 - L6" together</option>
+            </select>
+          </label>
+        </div>
+        <p class="mt-3 text-[11px] text-slate-500 leading-snug">L1 slider = hook length (L1 and L6) · L2 = width (top L2, bottom L4) · L3 = height (right L3, left L5).</p>
+      </div>
+
+      <!-- Dimension Leg Lengths Card -->
+      <div id="card-legs" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
+            <span>📏 Leg Dimensions (Lengths)</span>
+          </h2>
+          <span class="text-xs text-slate-400">Changes rebar shape size</span>
+        </div>
+
+        <div class="space-y-4">
+          <!-- L1 Control -->
+          <div id="row-len-l1" class="space-y-1.5 transition">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span> Leg 1 Length (L1)
+              </span>
+              <div class="flex items-center gap-1">
+                <input id="num-l1" type="number" min="50" max="12000" step="10" value="300" class="w-20 px-2 py-0.5 text-right font-bold text-slate-800 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 text-xs mono">
+                <span class="text-slate-500 text-xs">mm</span>
+              </div>
+            </div>
+            <input id="range-l1" type="range" min="50" max="1200" value="300" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
+          </div>
+
+          <!-- L2 Control -->
+          <div id="row-len-l2" class="space-y-1.5 transition">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span> Leg 2 Length (L2 / Base)
+              </span>
+              <div class="flex items-center gap-1">
+                <input id="num-l2" type="number" min="100" max="12000" step="10" value="800" class="w-20 px-2 py-0.5 text-right font-bold text-slate-800 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 text-xs mono">
+                <span class="text-slate-500 text-xs">mm</span>
+              </div>
+            </div>
+            <input id="range-l2" type="range" min="100" max="2000" value="800" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
+          </div>
+
+          <!-- L3 Control -->
+          <div id="row-len-l3" class="space-y-1.5 transition">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-slate-700 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span> Leg 3 Length (L3)
+              </span>
+              <div class="flex items-center gap-1">
+                <input id="num-l3" type="number" min="50" max="12000" step="10" value="300" class="w-20 px-2 py-0.5 text-right font-bold text-slate-800 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 text-xs mono">
+                <span class="text-slate-500 text-xs">mm</span>
+              </div>
+            </div>
+            <input id="range-l3" type="range" min="50" max="1200" value="300" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
+          </div>
+        </div>
+      </div>
+
+      <!-- Typography & Label Customizer -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <h2 class="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
+          <span>🔤 Labels & Font Customization</span>
+        </h2>
+
+        <!-- Label Font Size Slider -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs">
+            <label for="font-size-slider" class="font-semibold text-slate-700">Label Font Size (Extra Big)</label>
+            <span id="font-size-badge" class="bg-blue-100 text-blue-800 text-[11px] px-2 py-0.5 rounded font-bold">44px</span>
+          </div>
+          <input id="font-size-slider" type="range" min="20" max="72" value="44" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
+        </div>
+
+        <!-- Dimension lines toggle -->
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+          <input id="show-dims" type="checkbox" class="w-4 h-4 accent-blue-600 cursor-pointer">
+          Show dimension lines, ticks &amp; arrowheads
+        </label>
+
+        <!-- Label Display Format -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Label Text Format</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-fmt="tag" class="fmt-btn active py-1.5 text-xs font-bold rounded-lg border border-slate-300 bg-blue-50 border-blue-500 text-blue-700">L1, L2, L3</button>
+            <button data-fmt="val" class="fmt-btn py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">Values (mm)</button>
+            <button data-fmt="both" class="fmt-btn py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">L1 = 300</button>
+          </div>
+        </div>
+
+        <!-- Custom Tag Overrides -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Custom Label Names</label>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="label-name-l1" type="text" value="L1" maxlength="8" class="text-center font-bold px-2 py-1 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-blue-500">
+            <input id="label-name-l2" type="text" value="L2" maxlength="8" class="text-center font-bold px-2 py-1 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-blue-500">
+            <input id="label-name-l3" type="text" value="L3" maxlength="8" class="text-center font-bold px-2 py-1 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-blue-500">
+          </div>
+        </div>
+      </div>
+
+      <!-- Styling & Color Palette -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <h2 class="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
+          <span>🎨 Color Themes & Bar Thickness</span>
+        </h2>
+
+        <!-- Color Preset Themes -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-2">Drawing Color Scheme</label>
+          <div class="grid grid-cols-4 gap-2">
+            <!-- Blue Blueprint (Default) -->
+            <button data-theme="blue" class="theme-btn p-2 border border-slate-200 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1 transition">
+              <span class="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-white text-[10px] font-bold">L</span>
+              <span class="text-[10px] font-semibold text-slate-700">Classic Blue</span>
+            </button>
+            <!-- Red Engineering Style (from user image) -->
+            <button data-theme="red" class="theme-btn p-2 border border-slate-200 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1 transition">
+              <span class="w-6 h-6 rounded-full bg-red-600 flex items-center justify-center text-white text-[10px] font-bold">L</span>
+              <span class="text-[10px] font-semibold text-slate-700">Warning Red</span>
+            </button>
+            <!-- High Contrast Monochrome / Black -->
+            <button data-theme="black" class="theme-btn active p-2 border-2 border-blue-600 rounded-xl bg-blue-50/50 flex flex-col items-center gap-1 transition">
+              <span class="w-6 h-6 rounded-full bg-slate-900 flex items-center justify-center text-white text-[10px] font-bold">L</span>
+              <span class="text-[10px] font-semibold text-slate-700">Monochrome</span>
+            </button>
+            <!-- Emerald Green -->
+            <button data-theme="green" class="theme-btn p-2 border border-slate-200 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1 transition">
+              <span class="w-6 h-6 rounded-full bg-emerald-600 flex items-center justify-center text-white text-[10px] font-bold">L</span>
+              <span class="text-[10px] font-semibold text-slate-700">Site Green</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bar Stroke Width & Fillet Radius -->
+        <div class="grid grid-cols-2 gap-4 pt-1">
+          <div class="space-y-1">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-medium text-slate-700">Bar Thickness</span>
+              <span id="bar-thick-badge" class="font-bold text-slate-900">5px</span>
+            </div>
+            <input id="bar-thick-slider" type="range" min="5" max="20" value="5" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-medium text-slate-700">Bend Radius</span>
+              <span id="bend-radius-badge" class="font-bold text-slate-900">4px</span>
+            </div>
+            <input id="bend-radius-slider" type="range" min="4" max="40" value="4" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Hidden Notification Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-2xl transition-all duration-300 opacity-0 translate-y-3 pointer-events-none flex items-center gap-2">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+    <span id="toast-msg">SVG copied to clipboard!</span>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // Application State
+    const state = {
+      shape: 'u-up', // u-up, u-down, l-up-left, l-down-left, l-up-right, l-down-right, straight
+      l1: 300,
+      l2: 800,
+      l3: 300,
+      fontSize: 44,
+      showDims: false, // dimension lines + end ticks + arrowheads
+      format: 'tag', // 'tag', 'val', 'both'
+      names: { l1: 'L1', l2: 'L2', l3: 'L3' },
+      theme: 'black', // 'blue', 'red', 'black', 'green'
+      barThickness: 5,
+      bendRadius: 4,
+      viewWidth: 1000,
+      viewHeight: 500,
+      aspectRatio: 2.0,
+      // continuous beam shapes (cont-top / cont-bottom)
+      spans: 4,
+      bars: 3,
+      beamId: 'B1',
+      // long L shapes (lx-right / lx-left): which name sits on the vertical leg; the other goes under the free end
+      lxLeg: 'l3',               // 'l3' | 'l1'
+      lxFlip: false,             // true: leg points up from the horizontal (mirror top-to-bottom)
+      // stirrup shape
+      stirrupCorner: 'left',     // 'left' | 'right': which top corner carries the two hooks
+      stirrupHookLabel: 'split'  // 'split' (L1 and L6) | 'joint' ("L1 - L6")
+    };
+
+    const themeColors = {
+      blue: {
+        dimColor: '#2563eb', // Blue-600
+        textColor: '#1d4ed8', // Blue-700
+        barColor: '#27272a',  // Dark charcoal steel
+        dimLineWidth: 2.5
+      },
+      red: {
+        dimColor: '#dc2626', // Red-600 (from screenshot)
+        textColor: '#dc2626',
+        barColor: '#dc2626', // Bar in user screenshot is also red
+        dimLineWidth: 2.5
+      },
+      black: {
+        dimColor: '#09090b',
+        textColor: '#09090b',
+        barColor: '#18181b',
+        dimLineWidth: 2.5
+      },
+      green: {
+        dimColor: '#059669',
+        textColor: '#047857',
+        barColor: '#1e293b',
+        dimLineWidth: 2.5
+      }
+    };
+
+    const shapeNames = {
+      'u-up': 'U-Shape Up (Standard)',
+      'u-down': 'U-Shape Down (Inverted)',
+      'l-up-left': 'L-Shape Up-Left (90°)',
+      'l-down-left': 'L-Shape Down-Left (90°)',
+      'l-up-right': 'L-Shape Up-Right (90°)',
+      'l-down-right': 'L-Shape Down-Right (90°)',
+      'straight': 'Straight Bar (No Bends)',
+      'cont-top': 'Continuous Beam – Top Bars',
+      'cont-bottom': 'Continuous Beam – Bottom Bars',
+      'straight-3': 'Straight Bar (L1 · L2 · L3)',
+      'lx-right': 'Long L, Leg Right (L1 · L2 · L3)',
+      'lx-left': 'Long L, Leg Left (L1 · L2 · L3)',
+      'stirrup': 'Outer Ring, 135° Hooks (L1 … L6)',
+      'stirrup-tall': 'Inner Ring along Y, Hooks Top-Right (L1 - L6)',
+      'stirrup-wide': 'Inner Ring along X, Hooks Top-Left (L1 - L6)',
+      'tri-tie': 'Triangular Tie (L1 … L5, e)',
+      'trap-tie': 'Trapezoid Tie (L1 … L6)',
+      'circ-tie': 'Circular Tie (d, CD)',
+      'link': 'Link, 135° Hooks Both Ends',
+      'span-break': 'Span Break at Column'
+    };
+
+    // DOM Elements
+    const svgEl = document.getElementById('rebar-svg');
+    const shapeButtons = document.querySelectorAll('.shape-card');
+    const activeShapeLabel = document.getElementById('active-shape-name');
+
+    const numL1 = document.getElementById('num-l1');
+    const rangeL1 = document.getElementById('range-l1');
+    const numL2 = document.getElementById('num-l2');
+    const rangeL2 = document.getElementById('range-l2');
+    const numL3 = document.getElementById('num-l3');
+    const rangeL3 = document.getElementById('range-l3');
+
+    const rowL1 = document.getElementById('row-len-l1');
+    const rowL2 = document.getElementById('row-len-l2');
+    const rowL3 = document.getElementById('row-len-l3');
+
+    const fontSizeSlider = document.getElementById('font-size-slider');
+    const fontSizeBadge = document.getElementById('font-size-badge');
+
+    const fmtButtons = document.querySelectorAll('.fmt-btn');
+    const labelInputL1 = document.getElementById('label-name-l1');
+    const labelInputL2 = document.getElementById('label-name-l2');
+    const labelInputL3 = document.getElementById('label-name-l3');
+
+    const themeButtons = document.querySelectorAll('.theme-btn');
+    const barThickSlider = document.getElementById('bar-thick-slider');
+    const barThickBadge = document.getElementById('bar-thick-badge');
+    const bendRadiusSlider = document.getElementById('bend-radius-slider');
+    const bendRadiusBadge = document.getElementById('bend-radius-badge');
+
+    const totalLengthVal = document.getElementById('total-length-val');
+    const totalBendsVal = document.getElementById('total-bends-val');
+
+    // Helper: rough rendered width of a bold label (same 0.6·fontSize per char estimate as the horizontal dims)
+    function estLabelW(text, fontSize) {
+      return text.length * fontSize * 0.6;
+    }
+
+    // Helper: escape user text before it goes into SVG markup
+    function escapeXml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // Helper: Format string for labels (raw text; escaped where it is written into the SVG)
+    function getLabelText(key, lengthVal) {
+      const name = state.names[key] || key.toUpperCase();
+      if (state.format === 'tag') {
+        return name;
+      } else if (state.format === 'val') {
+        return `${lengthVal}`;
+      } else {
+        return `${name} = ${lengthVal}`;
+      }
+    }
+
+    // Helper: Update dimension visibility based on active shape
+    function updateLegVisibility() {
+      const s = state.shape;
+      const cont = s.startsWith('cont-');
+      document.getElementById('card-legs').hidden = cont;
+      document.getElementById('card-cont').hidden = !cont;
+      if (cont) {
+        totalLengthVal.textContent = `${Math.min(state.bars, state.spans)} bars · ${state.spans} spans`;
+        totalBendsVal.textContent = `2 × 90° end hooks`;
+        return;
+      }
+      document.getElementById('card-stirrup').hidden = !s.startsWith('stirrup');
+      document.getElementById('card-lx').hidden = !s.startsWith('lx-');
+      // Straight bar slider goes to a full 12 m stock bar; bent-shape legs keep the 1200 mm drawing scale
+      rangeL1.max = s === 'straight' ? 12000 : 1200;
+      rangeL1.value = state.l1;
+      // [leg rows shown, total text, bends text] — the total is a plain sum of the drawn legs, not a cutting length
+      const { l1, l2, l3 } = state;
+      const [legs, total, bends] =
+        s === 'straight' ? [1, `${l1} mm`, '0 bends'] :
+        s === 'link' ? [1, `${l1} mm`, '2 × 135° hooks'] :
+        ['span-break', 'tri-tie', 'trap-tie', 'circ-tie'].includes(s) ? [0, '—', '—'] :
+        s === 'straight-3' ? [3, `${l2} mm`, '0 bends'] :
+        s.startsWith('stirrup') ? [3, `${2 * (l2 + l3) + 2 * l1} mm`, '4 corners + 2 × 135° hooks'] :
+        s.startsWith('lx-') ? [3, `${l2 + state[state.lxLeg]} mm`, '1 × 90° bend'] :
+        s.startsWith('l-') ? [2, `${l1 + l2} mm`, '1 × 90° bend'] :
+        [3, `${l1 + l2 + l3} mm`, '2 × 90° bends'];   // u-up, u-down
+      document.getElementById('card-legs').hidden = legs === 0;
+      [rowL1, rowL2, rowL3].forEach((row, i) => { row.style.display = i < legs ? 'block' : 'none'; });
+      [labelInputL1, labelInputL2, labelInputL3].forEach((el, i) => { el.disabled = i >= legs; });
+      totalLengthVal.textContent = total;
+      totalBendsVal.textContent = bends;
+    }
+
+    // Helper: one bold label in the drawing's label style
+    function svgText(x, y, text, size, anchor = 'middle', base = 'central') {
+      return `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="${base}"
+              font-family="'Inter', system-ui, sans-serif" font-size="${size}" font-weight="800" fill="${state.colors.textColor}">${escapeXml(text)}</text>`;
+    }
+
+    const labelName = k => state.names[k] || k.toUpperCase();
+
+    // Longitudinal bar section: a small circle in the line colour
+    function barCircle(x, y, r, fill) {
+      const c = state.colors;
+      return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill ? c.dimColor : '#ffffff'}" stroke="${c.dimColor}" stroke-width="${c.dimLineWidth}" />`;
+    }
+
+    // Bar section sitting in corner P between sides P→Q1 and P→Q2, touching both sides
+    function cornerBar(P, Q1, Q2, r, fill) {
+      const unit = Q => { const dx = Q[0] - P[0], dy = Q[1] - P[1], l = Math.hypot(dx, dy); return [dx / l, dy / l]; };
+      const a = unit(Q1), b = unit(Q2), m = [a[0] + b[0], a[1] + b[1]], ml = Math.hypot(m[0], m[1]);
+      const d = (r + state.barThickness / 2) / Math.sqrt((1 - (a[0] * b[0] + a[1] * b[1])) / 2);
+      return barCircle(P[0] + m[0] / ml * d, P[1] + m[1] / ml * d, r, fill);
+    }
+
+    // Double arrow from the middle out to both ends (leaving `gap` either side of the middle for a label);
+    // drawn only when dimension lines are on
+    function dimArrow(x1, y1, x2, y2, gap = 0) {
+      if (!state.showDims) return '';
+      const c = state.colors, L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+      const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+      const stem = (s, x, y) => `<line x1="${mx + s * ux * gap}" y1="${my + s * uy * gap}" x2="${x}" y2="${y}" stroke="${c.dimColor}" stroke-width="${c.dimLineWidth}" marker-end="url(#arrow-end)" />`;
+      return stem(-1, x1, y1) + stem(1, x2, y2);
+    }
+
+    // Point on segment P→Q at fraction t, pushed `off` px along the side's left-hand normal
+    function alongSide(P, Q, t, off) {
+      const dx = Q[0] - P[0], dy = Q[1] - P[1], l = Math.hypot(dx, dy);
+      return [P[0] + dx * t + (dy / l) * off, P[1] + dy * t - (dx / l) * off];
+    }
+
+    // Main Renderer: Dynamically builds the SVG string
+    function renderDiagram() {
+      updateLegVisibility();
+      const colors = state.colors;
+      const W = state.viewWidth;
+      const H = state.viewHeight;
+      svgEl.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+      const R = Math.max(2, Math.min(state.bendRadius, 50));
+      const strokeW = state.barThickness;
+      const fs = state.fontSize;
+
+      // Calculate proportional canvas geometry to comfortably fit within bounds
+      let pathD = '';
+      let dimensionsHtml = '';
+
+      // Determine bounding box allocations based on shape
+      if (state.shape === 'u-up' || state.shape === 'u-down') {
+        // Both L1, L2, L3 active
+        const maxH = 280;
+        // Leave room for the side labels (dim line 34 + gap 12 + label + 8 margin) so they stay on canvas
+        const sideW = 54 + Math.max(estLabelW(getLabelText('l1', state.l1), fs), estLabelW(getLabelText('l3', state.l3), fs));
+        const maxW = Math.max(200, Math.min(680, W - 2 * sideW));
+        // Each leg scales on its own against a fixed reference (slider max 1200 mm),
+        // so changing L1 never resizes L3 (old code divided both by max(L1, L3)).
+        const legRef = 1200;
+        const normL1 = Math.max(40, Math.min(maxH, (state.l1 / legRef) * maxH));
+        const normL3 = Math.max(40, Math.min(maxH, (state.l3 / legRef) * maxH));
+        const normL2 = Math.min(maxW, Math.max(200, (state.l2 / 1200) * maxW));
+
+        const startX = (W - normL2) / 2;
+        const endX = startX + normL2;
+
+        if (state.shape === 'u-up') {
+          // U-shape up: legs go up
+          const baseY = 385;
+          const topY1 = baseY - normL1;
+          const topY3 = baseY - normL3;
+
+          const rEff = Math.min(R, normL1 / 2, normL3 / 2, normL2 / 2);
+
+          pathD = `M ${startX} ${topY1} 
+                   L ${startX} ${baseY - rEff} 
+                   A ${rEff} ${rEff} 0 0 0 ${startX + rEff} ${baseY} 
+                   L ${endX - rEff} ${baseY} 
+                   A ${rEff} ${rEff} 0 0 0 ${endX} ${baseY - rEff} 
+                   L ${endX} ${topY3}`;
+
+          // Dimension L1 (Left)
+          const dimX1 = startX - 34;
+          dimensionsHtml += makeVerticalDimension(dimX1, topY1, baseY, getLabelText('l1', state.l1), colors, fs, true);
+
+          // Dimension L3 (Right)
+          const dimX3 = endX + 34;
+          dimensionsHtml += makeVerticalDimension(dimX3, topY3, baseY, getLabelText('l3', state.l3), colors, fs, false);
+
+          // Dimension L2 (Bottom)
+          const dimY2 = baseY + 32;
+          dimensionsHtml += makeHorizontalDimension(startX, endX, dimY2, getLabelText('l2', state.l2), colors, fs, true, baseY);
+
+        } else {
+          // U-shape down: legs go down (inverted U)
+          const topY = 115;
+          const bottomY1 = topY + normL1;
+          const bottomY3 = topY + normL3;
+
+          const rEff = Math.min(R, normL1 / 2, normL3 / 2, normL2 / 2);
+
+          pathD = `M ${startX} ${bottomY1} 
+                   L ${startX} ${topY + rEff} 
+                   A ${rEff} ${rEff} 0 0 1 ${startX + rEff} ${topY} 
+                   L ${endX - rEff} ${topY} 
+                   A ${rEff} ${rEff} 0 0 1 ${endX} ${topY + rEff} 
+                   L ${endX} ${bottomY3}`;
+
+          // Dimension L1 (Left)
+          const dimX1 = startX - 34;
+          dimensionsHtml += makeVerticalDimension(dimX1, topY, bottomY1, getLabelText('l1', state.l1), colors, fs, true);
+
+          // Dimension L3 (Right)
+          const dimX3 = endX + 34;
+          dimensionsHtml += makeVerticalDimension(dimX3, topY, bottomY3, getLabelText('l3', state.l3), colors, fs, false);
+
+          // Dimension L2 (Top)
+          const dimY2 = topY - 32;
+          dimensionsHtml += makeHorizontalDimension(startX, endX, dimY2, getLabelText('l2', state.l2), colors, fs, false, topY);
+        }
+
+      } else if (state.shape.startsWith('l-')) {
+        // L-Shape configurations
+        const maxH = 260;
+        const sideW = 54 + estLabelW(getLabelText('l1', state.l1), fs);
+        const maxW = Math.max(160, Math.min(700, W - 2 * sideW));
+        const normH = Math.max(60, Math.min(maxH, (state.l1 / 1000) * maxH));
+        const normW = Math.max(160, Math.min(maxW, (state.l2 / 1600) * maxW));
+
+        if (state.shape === 'l-up-left') {
+          // L1 vertical left pointing up, L2 horizontal bottom pointing right
+          const startX = (W - normW) / 2;
+          const endX = startX + normW;
+          const baseY = 370;
+          const topY = baseY - normH;
+          const rEff = Math.min(R, normH / 2, normW / 2);
+
+          pathD = `M ${startX} ${topY} 
+                   L ${startX} ${baseY - rEff} 
+                   A ${rEff} ${rEff} 0 0 0 ${startX + rEff} ${baseY} 
+                   L ${endX} ${baseY}`;
+
+          const dimX1 = startX - 34;
+          dimensionsHtml += makeVerticalDimension(dimX1, topY, baseY, getLabelText('l1', state.l1), colors, fs, true);
+
+          const dimY2 = baseY + 32;
+          dimensionsHtml += makeHorizontalDimension(startX, endX, dimY2, getLabelText('l2', state.l2), colors, fs, true, baseY);
+
+        } else if (state.shape === 'l-down-left') {
+          // L1 vertical left pointing down, L2 horizontal top pointing right
+          const startX = (W - normW) / 2;
+          const endX = startX + normW;
+          const topY = 130;
+          const bottomY = topY + normH;
+          const rEff = Math.min(R, normH / 2, normW / 2);
+
+          pathD = `M ${startX} ${bottomY} 
+                   L ${startX} ${topY + rEff} 
+                   A ${rEff} ${rEff} 0 0 1 ${startX + rEff} ${topY} 
+                   L ${endX} ${topY}`;
+
+          const dimX1 = startX - 34;
+          dimensionsHtml += makeVerticalDimension(dimX1, topY, bottomY, getLabelText('l1', state.l1), colors, fs, true);
+
+          const dimY2 = topY - 32;
+          dimensionsHtml += makeHorizontalDimension(startX, endX, dimY2, getLabelText('l2', state.l2), colors, fs, false, topY);
+
+        } else if (state.shape === 'l-up-right') {
+          // L2 horizontal bottom, L1 vertical right pointing up
+          const startX = (W - normW) / 2;
+          const endX = startX + normW;
+          const baseY = 370;
+          const topY = baseY - normH;
+          const rEff = Math.min(R, normH / 2, normW / 2);
+
+          pathD = `M ${startX} ${baseY} 
+                   L ${endX - rEff} ${baseY} 
+                   A ${rEff} ${rEff} 0 0 0 ${endX} ${baseY - rEff} 
+                   L ${endX} ${topY}`;
+
+          const dimX1 = endX + 34;
+          dimensionsHtml += makeVerticalDimension(dimX1, topY, baseY, getLabelText('l1', state.l1), colors, fs, false);
+
+          const dimY2 = baseY + 32;
+          dimensionsHtml += makeHorizontalDimension(startX, endX, dimY2, getLabelText('l2', state.l2), colors, fs, true, baseY);
+
+        } else if (state.shape === 'l-down-right') {
+          // L2 horizontal top, L1 vertical right pointing down
+          const startX = (W - normW) / 2;
+          const endX = startX + normW;
+          const topY = 130;
+          const bottomY = topY + normH;
+          const rEff = Math.min(R, normH / 2, normW / 2);
+
+          pathD = `M ${startX} ${topY} 
+                   L ${endX - rEff} ${topY} 
+                   A ${rEff} ${rEff} 0 0 1 ${endX} ${topY + rEff} 
+                   L ${endX} ${bottomY}`;
+
+          const dimX1 = endX + 34;
+          dimensionsHtml += makeVerticalDimension(dimX1, topY, bottomY, getLabelText('l1', state.l1), colors, fs, false);
+
+          const dimY2 = topY - 32;
+          dimensionsHtml += makeHorizontalDimension(startX, endX, dimY2, getLabelText('l2', state.l2), colors, fs, false, topY);
+        }
+
+      } else if (state.shape.startsWith('cont-')) {
+        // Continuous beam bar set: the main picture of the continuous top / bottom bar shapes.
+        // Columns C1..Cn+1, a bracket per span, and Bar-1..Bar-m overlapping at the laps.
+        // Consecutive bars sit on two levels so each lap shows as two parallel lines.
+        // Top bars lap at mid-span, bottom bars at the column face (the continuous-beam lap zones).
+        const isTop = state.shape === 'cont-top';
+        const n = state.spans, m = Math.min(state.bars, n);
+        const lfs = Math.round(fs * 0.6);
+        const txt = (x, y, s, base) => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="${base}"
+              font-family="'Inter', system-ui, sans-serif" font-size="${lfs}" font-weight="800" fill="${colors.textColor}">${escapeXml(s)}</text>`;
+
+        const colW = Math.max(110, estLabelW(`C${n + 1}`, lfs) + 40);
+        const spanW = Math.max(320, estLabelW(`Beam-${state.beamId}a`, lfs) + 60);
+        const colX = i => i * (colW + spanW);            // left edge of column i
+        const spanL = j => colX(j) + colW, spanR = j => colX(j + 1);
+        const frameR = colX(n) + colW;
+        const gap = Math.max(14, strokeW * 2.5);        // offset between the two bar levels
+        const inset = colW * 0.15;                      // end bars stop short of the beam end (cover)
+
+        // levelA = Bar-1's level (outermost), levelB = Bar-2's
+        let levelA, levelB, hook, barLabelY, barLabelBase, yBeam;
+        if (isTop) {
+          levelA = 24; levelB = levelA + gap;
+          hook = lfs + 30;
+          barLabelY = levelB + strokeW / 2 + 12; barLabelBase = 'hanging';
+          yBeam = Math.max(barLabelY + lfs, levelA + hook) + 28;
+        } else {
+          barLabelY = 30 + lfs; barLabelBase = 'alphabetic';
+          levelB = barLabelY + strokeW / 2 + 14; levelA = levelB + gap;
+          hook = Math.min(lfs + 30, levelA - 16);
+          yBeam = levelA + strokeW / 2 + 28;
+        }
+        const yBase = yBeam + Math.max(70, lfs * 1.6);
+
+        const lapLen = spanW * 0.3;
+        const laps = [];
+        for (let k = 1; k < m; k++) {
+          const j = Math.min(n - 1, Math.max(1, Math.round(k * n / m)));
+          const a = isTop ? (spanL(j) + spanR(j) - lapLen) / 2 : spanL(j);
+          laps.push({ a, b: a + lapLen });
+        }
+
+        const dir = isTop ? 1 : -1, sweep = isTop ? 1 : 0;
+        for (let i = 0; i < m; i++) {
+          const x0 = i === 0 ? inset : laps[i - 1].a;
+          const x1 = i === m - 1 ? frameR - inset : laps[i].b;
+          const y = i % 2 === 0 ? levelA : levelB;
+          const r = Math.min(R, hook / 2, (x1 - x0) / 4);
+          pathD += i === 0
+            ? ` M ${x0} ${y + dir * hook} L ${x0} ${y + dir * r} A ${r} ${r} 0 0 ${sweep} ${x0 + r} ${y}`
+            : ` M ${x0} ${y}`;
+          pathD += i === m - 1
+            ? ` L ${x1 - r} ${y} A ${r} ${r} 0 0 ${sweep} ${x1} ${y + dir * r} L ${x1} ${y + dir * hook}`
+            : ` L ${x1} ${y}`;
+          // label over the bar's own stretch, clear of the laps
+          const ownL = i === 0 ? x0 : laps[i - 1].b, ownR = i === m - 1 ? x1 : laps[i].a;
+          dimensionsHtml += txt((ownL + ownR) / 2, barLabelY, `Bar-${i + 1}`, barLabelBase);
+        }
+
+        const lineW = Math.max(3, strokeW * 0.6);
+        let frame = `M 0 ${yBase} V 0 H ${frameR} V ${yBase}`;
+        for (let j = 0; j < n; j++) {
+          frame += ` M ${spanL(j)} ${yBase} V ${yBeam} H ${spanR(j)} V ${yBase}`;
+          dimensionsHtml += txt((spanL(j) + spanR(j)) / 2, yBase + 12, `Beam-${state.beamId}${String.fromCharCode(97 + j)}`, 'hanging');
+        }
+        for (let i = 0; i <= n; i++) dimensionsHtml += txt(colX(i) + colW / 2, yBase + lfs + 26, `C${i + 1}`, 'hanging');
+        dimensionsHtml = `<path d="${frame}" fill="none" stroke="${colors.dimColor}" stroke-width="${lineW}" stroke-linecap="square" stroke-linejoin="miter" />` + dimensionsHtml;
+
+      } else if (state.shape.startsWith('lx-')) {
+        // Long L: horizontal L2 with one leg hanging down at one end. The leg carries L3 (or L1, per
+        // state.lxLeg); the other name is only printed under the free end of L2, as on the reference
+        // drawings, not a separate segment.
+        const legRight = state.shape === 'lx-right';
+        const legKey = state.lxLeg, endKey = legKey === 'l3' ? 'l1' : 'l3';
+        const wH = Math.max(320, Math.min(720, (state.l2 / 2000) * 720));
+        const h = Math.max(70, Math.min(260, (state[legKey] / 1200) * 260));
+        // Flip mirrors top-to-bottom: the leg points up and the labels swap sides of the horizontal.
+        const flip = state.lxFlip, dir = flip ? -1 : 1, sweep = flip ? 0 : 1;
+        const xs = (W - wH) / 2, xe = xs + wH, y = flip ? 120 + h : 160, yLeg = y + dir * h;
+        const r = Math.min(R, h / 2, wH / 4);
+        pathD = legRight
+          ? `M ${xs} ${y} L ${xe - r} ${y} A ${r} ${r} 0 0 ${sweep} ${xe} ${y + dir * r} L ${xe} ${yLeg}`
+          : `M ${xs} ${yLeg} L ${xs} ${y + dir * r} A ${r} ${r} 0 0 ${sweep} ${xs + r} ${y} L ${xe} ${y}`;
+        dimensionsHtml += makeHorizontalDimension(xs, xe, y - dir * (strokeW / 2 + 16), getLabelText('l2', state.l2), colors, fs, flip, y);
+        dimensionsHtml += makeVerticalDimension(legRight ? xe + 34 : xs - 34, Math.min(y, yLeg), Math.max(y, yLeg), getLabelText(legKey, state[legKey]), colors, fs, !legRight);
+        const endX = legRight ? xs + wH * 0.13 : xe - wH * 0.13;
+        dimensionsHtml += svgText(endX, y + dir * (strokeW / 2 + 14), getLabelText(endKey, state[endKey]), fs, 'middle', flip ? 'auto' : 'hanging');
+
+      } else if (state.shape === 'straight-3') {
+        // Straight bar: L2 over the bar is its length; L1 and L3 are names printed under the two ends
+        // (as on the reference drawing), not separate segments.
+        const xs = 60, xe = W - 60, y = 200, wH = xe - xs;
+        pathD = `M ${xs} ${y} L ${xe} ${y}`;
+        dimensionsHtml += makeHorizontalDimension(xs, xe, y - strokeW / 2 - 16, getLabelText('l2', state.l2), colors, fs, false, y);
+        dimensionsHtml += svgText(xs + wH * 0.08, y + strokeW / 2 + 14, getLabelText('l1', state.l1), fs, 'middle', 'hanging');
+        dimensionsHtml += svgText(xe - wH * 0.08, y + strokeW / 2 + 14, getLabelText('l3', state.l3), fs, 'middle', 'hanging');
+
+      } else if (state.shape.startsWith('stirrup')) {
+        // Closed ring, width L2 (top L2 / bottom L4) × height L3 (right L3 / left L5), with two
+        // parallel 135° hooks (L1, L6) leaving one top corner and pointing into the ring.
+        const sc = Math.min(560 / state.l2, 320 / state.l3);
+        let w = Math.max(140, state.l2 * sc), h = Math.max(140, state.l3 * sc);
+        // Tall / wide cards keep their orientation whatever L2 : L3 says
+        if (state.shape === 'stirrup-tall') { w = Math.min(w, 180); h = Math.max(h, 1.9 * w); }
+        if (state.shape === 'stirrup-wide') { h = Math.min(h, 200); w = Math.max(w, 2.3 * h); }
+        const square = state.shape === 'stirrup';
+        if (square) { w = Math.min(w, 320); h = Math.max(h, w / 1.35); w = Math.max(w, h); }
+        const x0 = (W - w) / 2, y0 = (H - h) / 2, x1 = x0 + w, y1 = y0 + h;
+        const rc = Math.min(Math.max(R, 10, square ? 0.16 * Math.min(w, h) : 0), w / 4, h / 4);   // corners stay visibly round; the square card is rounder
+        pathD = `M ${x0 + rc} ${y0} H ${x1 - rc} A ${rc} ${rc} 0 0 1 ${x1} ${y0 + rc} V ${y1 - rc}
+                 A ${rc} ${rc} 0 0 1 ${x1 - rc} ${y1} H ${x0 + rc} A ${rc} ${rc} 0 0 1 ${x0} ${y1 - rc}
+                 V ${y0 + rc} A ${rc} ${rc} 0 0 1 ${x0 + rc} ${y0} Z`;
+        const right = state.stirrupCorner === 'right';
+        const sx = right ? -1 : 1, cx = right ? x1 : x0;
+        const k = Math.max(40, Math.min(0.45 * Math.min(w, h), state.l1 * sc)) / Math.SQRT2;
+        const off = rc + 6;                                  // hooks start just past the corner bend
+        // L6 leaves the top edge, L1 the side edge; on the rounder square card both leave the corner arc itself
+        const onArc = deg => [cx + sx * rc * (1 - Math.cos(deg * Math.PI / 180)), y0 + rc * (1 - Math.sin(deg * Math.PI / 180))];
+        const aS = square ? onArc(70) : [cx + sx * off, y0], aE = [aS[0] + sx * k, aS[1] + k];
+        const bS = square ? onArc(20) : [cx, y0 + off], bE = [bS[0] + sx * k, bS[1] + k];
+        pathD += ` M ${aS[0]} ${aS[1]} L ${aE[0]} ${aE[1]} M ${bS[0]} ${bS[1]} L ${bE[0]} ${bE[1]}`;
+
+        dimensionsHtml += makeHorizontalDimension(x0, x1, y0 - strokeW / 2 - 16, getLabelText('l2', state.l2), colors, fs, false, y0);
+        dimensionsHtml += makeHorizontalDimension(x0, x1, y1 + strokeW / 2 + 16, getLabelText('l4', state.l2), colors, fs, true, y1);
+        dimensionsHtml += makeVerticalDimension(x1 + 34, y0, y1, getLabelText('l3', state.l3), colors, fs, false);
+        dimensionsHtml += makeVerticalDimension(x0 - 34, y0, y1, getLabelText('l5', state.l3), colors, fs, true);
+        const hookFs = Math.round(fs * 0.75);
+        if (state.stirrupHookLabel === 'joint') {
+          const t = `${getLabelText('l1', state.l1)} - ${getLabelText('l6', state.l1)}`;
+          // anchored at the hook ends and running away from the corner, so it stays inside a narrow ring
+          const xEnd = right ? Math.max(aE[0], bE[0]) : Math.min(aE[0], bE[0]);
+          dimensionsHtml += svgText(xEnd, Math.max(aE[1], bE[1]) + 12, t, hookFs, right ? 'end' : 'start', 'hanging');
+        } else {
+          dimensionsHtml += svgText(aE[0] + sx * 10, aE[1], getLabelText('l6', state.l1), hookFs, right ? 'end' : 'start');
+          dimensionsHtml += svgText(bE[0], bE[1] + 10, getLabelText('l1', state.l1), hookFs, 'middle', 'hanging');
+        }
+
+      } else if (state.shape === 'tri-tie') {
+        // Triangular tie round three bars: apex on the left, where both ends finish as hooks pointing back
+        // into the triangle. L1 top side, L2 bottom side, L3 the vertical side; the depth arrow carries
+        // L4 above / L5 below, and e runs from the top corner down to the apex level.
+        const cy = H / 2, hh = 190, xA = W / 2 - 230, xV = W / 2 + 170, rb = 15, g = rb + strokeW / 2;
+        const T = [xV, cy - hh], B = [xV, cy + hh], P1 = [xA, cy - g], P2 = [xA, cy + g];
+        pathD = `M ${xA + 130} ${cy - g - 14} L ${P1[0]} ${P1[1]} L ${T[0]} ${T[1]} L ${B[0]} ${B[1]}
+                 L ${P2[0]} ${P2[1]} L ${xA + 130} ${cy + g + 20}`;
+        dimensionsHtml += barCircle(xA - 2, cy, rb, true) + cornerBar(T, P1, B, rb, true) + cornerBar(B, T, P2, rb, true);
+        const n1 = alongSide(P1, T, 0.45, 40), n2 = alongSide(B, P2, 0.55, 40);
+        dimensionsHtml += svgText(n1[0], n1[1], labelName('l1'), fs, 'middle');
+        dimensionsHtml += svgText(n2[0], n2[1], labelName('l2'), fs, 'middle');
+        dimensionsHtml += svgText(xV + 44, cy + hh / 2, labelName('l3'), fs, 'start');
+        dimensionsHtml += dimArrow(xA + rb + 4, cy, xV - strokeW, cy);
+        dimensionsHtml += svgText((xA + xV) / 2 + 30, cy - 12, labelName('l4'), fs, 'middle', 'auto');
+        dimensionsHtml += svgText((xA + xV) / 2 + 30, cy + 12, labelName('l5'), fs, 'middle', 'hanging');
+        dimensionsHtml += dimArrow(xV + 36, T[1], xV + 36, cy);
+        dimensionsHtml += svgText(xV + 52, cy - hh / 2, 'e', fs, 'start');
+
+      } else if (state.shape === 'trap-tie') {
+        // Trapezoid tie: short vertical side L3 on the left, long side L1 on the right, L2 top, L4 bottom.
+        // Two parallel hooks (L5 off the top side, L6 off the left side) leave the top-left corner.
+        const cy = H / 2, xL = W / 2 - 200, xR = W / 2 + 200, hl = 100, hr = 260;
+        const TL = [xL, cy - hl], BL = [xL, cy + hl], TR = [xR, cy - hr], BR = [xR, cy + hr];
+        const u = [(TR[0] - TL[0]) / Math.hypot(400, hr - hl), (TR[1] - TL[1]) / Math.hypot(400, hr - hl)];
+        const dir = [0.9, 0.44], len = 125;
+        const S5 = [TL[0] + u[0] * 22, TL[1] + u[1] * 22], S6 = [xL, TL[1] + 42];
+        const E5 = [S5[0] + dir[0] * len, S5[1] + dir[1] * len], E6 = [S6[0] + dir[0] * len, S6[1] + dir[1] * len];
+        pathD = `M ${TL[0]} ${TL[1]} L ${TR[0]} ${TR[1]} L ${BR[0]} ${BR[1]} L ${BL[0]} ${BL[1]} Z
+                 M ${S5[0]} ${S5[1]} L ${E5[0]} ${E5[1]} M ${S6[0]} ${S6[1]} L ${E6[0]} ${E6[1]}`;
+        const n2 = alongSide(TL, TR, 0.38, 46), n4 = alongSide(BR, BL, 0.62, 46), n5 = alongSide(TL, TR, 0.4, -40);
+        dimensionsHtml += svgText(n2[0], n2[1], labelName('l2'), fs, 'middle');
+        dimensionsHtml += svgText(n4[0], n4[1], labelName('l4'), fs, 'middle');
+        dimensionsHtml += svgText(xL - 40, cy, labelName('l3'), fs, 'end');
+        dimensionsHtml += svgText(xR + 30, cy, labelName('l1'), fs, 'start');
+        dimensionsHtml += svgText(n5[0], n5[1], labelName('l5'), Math.round(fs * 0.8), 'middle');
+        dimensionsHtml += svgText(E6[0] - 10, E6[1] + 12, labelName('l6'), Math.round(fs * 0.8), 'middle', 'hanging');
+
+      } else if (state.shape === 'circ-tie') {
+        // Circular tie: column outline (diameter CD), the tie ring (diameter d) with its hooks at upper-left,
+        // and six main bars inside the ring.
+        const cx = W / 2, cy = H / 2, Ro = 205, Ri = 168, rb = 13, step = 2 * Math.PI / 7, a0 = 263 * Math.PI / 180;
+        pathD = `M ${cx - Ri} ${cy} A ${Ri} ${Ri} 0 1 1 ${cx + Ri} ${cy} A ${Ri} ${Ri} 0 1 1 ${cx - Ri} ${cy}`;
+        // hooks in the seventh bar slot: two parallel strokes crossing the ring, running in towards the centre
+        const ah = a0 + 6 * step, hd = [-Math.cos(ah), -Math.sin(ah)];
+        for (const da of [-0.08, 0.08]) {
+          const s = [cx + Ri * Math.cos(ah + da), cy + Ri * Math.sin(ah + da)];
+          pathD += ` M ${s[0] - hd[0] * 12} ${s[1] - hd[1] * 12} L ${s[0] + hd[0] * 40} ${s[1] + hd[1] * 40}`;
+        }
+        const c = colors;
+        dimensionsHtml += `<circle cx="${cx}" cy="${cy}" r="${Ro}" fill="none" stroke="${c.dimColor}" stroke-width="${c.dimLineWidth}" />`;
+        const rr = Ri - strokeW / 2 - rb - 4;
+        for (let k = 0; k < 6; k++) dimensionsHtml += barCircle(cx + rr * Math.cos(a0 + k * step), cy + rr * Math.sin(a0 + k * step), rb, false);
+        dimensionsHtml += dimArrow(cx - Ri + strokeW, cy, cx + Ri - strokeW, cy, fs * 0.6);
+        dimensionsHtml += svgText(cx, cy, 'd', fs, 'middle');
+        dimensionsHtml += svgText(cx, cy + Ro + 14, 'CD', fs, 'middle', 'hanging');
+        dimensionsHtml += dimArrow(cx - Ro, cy + Ro + 14 + fs * 1.15, cx + Ro, cy + Ro + 14 + fs * 1.15);
+
+      } else if (state.shape === 'link') {
+        // Single-leg link: straight leg L1 with a 135° hook at each end, both curling to the right
+        const h = Math.max(160, Math.min(340, (state.l1 / 1200) * 340));
+        const x = W / 2, yT = (H - h) / 2, yB = yT + h;
+        const rh = Math.max(R, 14), e = Math.max(30, rh * 2), c = Math.SQRT1_2;
+        const aT = [x + rh + rh * c, yT - rh * c], aB = [x + rh + rh * c, yB + rh * c];  // arc ends after 135°
+        pathD = `M ${aT[0] + e * c} ${aT[1] + e * c} L ${aT[0]} ${aT[1]} A ${rh} ${rh} 0 0 0 ${x} ${yT}
+                 L ${x} ${yB} A ${rh} ${rh} 0 0 0 ${aB[0]} ${aB[1]} L ${aB[0] + e * c} ${aB[1] - e * c}`;
+        dimensionsHtml += makeVerticalDimension(x - (state.showDims ? 34 : 6), yT, yB, getLabelText('l1', state.l1), colors, fs, true);
+
+      } else if (state.shape === 'span-break') {
+        // Beam line running through a column; the column's top and bottom are cut by break marks
+        const cy = 260, xa = 420, xb = 580, ext = 36, z = 34, yT = cy - 150, yB = cy + 150, xm = (xa + xb) / 2;
+        const brk = y => `M ${xa - ext} ${y} H ${xm - z} V ${y - z} L ${xm + z} ${y + z} V ${y} H ${xb + ext}`;
+        pathD = `M 60 ${cy} H 940 M ${xa} ${yT} V ${yB} M ${xb} ${yT} V ${yB} ${brk(yT)} ${brk(yB)}`;
+        dimensionsHtml += svgText((60 + xa) / 2, cy - 100, 'span 1', fs);
+        dimensionsHtml += svgText((xb + 940) / 2, cy - 100, 'span 2', fs);
+
+      } else {
+        // Straight Bar (Single straight line horizontally)
+        // A lone bar has nothing to compare against, so draw it full width; the label carries the length
+        const barW = W - 120;
+        const startX = (W - barW) / 2;
+        const endX = startX + barW;
+        const midY = 270;
+
+        pathD = `M ${startX} ${midY} L ${endX} ${midY}`;
+
+        // Single Dimension L1 on top with extension lines
+        // Dim line sits just above the bar, no witness lines; label goes above the line
+        const dimY = midY - strokeW / 2 - 16;
+        dimensionsHtml += makeHorizontalDimension(startX, endX, dimY, getLabelText('l1', state.l1), colors, fs, false, midY, false);
+      }
+
+      // Full SVG content assembly
+      svgEl.innerHTML = `
+        ${state.showDims ? `<defs>
+          <marker id="arrow-end" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="${colors.dimColor}" />
+          </marker>
+        </defs>` : ''}
+        <rect id="bg-rect" width="${W}" height="${H}" fill="#ffffff" />
+        <g id="diagram-content">
+          <path d="${pathD}" fill="none" stroke="${colors.barColor}" stroke-width="${strokeW}" stroke-linecap="round" stroke-linejoin="round" />
+          ${dimensionsHtml}
+        </g>
+      `;
+      cropToContent();
+    }
+
+    // Shrink the viewBox to the drawing + a small margin, so no empty space is left around it
+    function cropToContent() {
+      const pad = 24;
+      const b = svgEl.querySelector('#diagram-content').getBBox();
+      if (!b.width || !b.height) return;
+      const x = Math.floor(b.x - pad), y = Math.floor(b.y - pad);
+      const w = Math.ceil(b.width + 2 * pad), h = Math.ceil(b.height + 2 * pad);
+      svgEl.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+      const bg = svgEl.querySelector('#bg-rect');
+      bg.setAttribute('x', x); bg.setAttribute('y', y);
+      bg.setAttribute('width', w); bg.setAttribute('height', h);
+    }
+
+    // Arrowhead marker attr + 2px pull-back so the head tip lands on the tick
+    function arrowAttrs() {
+      return state.showDims ? { mk: ' marker-end="url(#arrow-end)"', gap: 2 } : { mk: '', gap: 0 };
+    }
+
+    // Helper: Build vertical dimension lines + ticks + centered bold label
+    function makeVerticalDimension(x, yTop, yBottom, text, colors, fontSize, isLeft) {
+      const tickExt = 14;
+      const xTickStart = x - tickExt;
+      const xTickEnd = x + tickExt;
+      const midY = (yTop + yBottom) / 2;
+      const { mk, gap } = arrowAttrs();
+
+      // One continuous line: two stems from the middle out to the ticks; label sits beside it, outside the bar
+      const topArrowY = midY;
+      const btmArrowY = midY;
+      const labelX = isLeft ? x - 12 : x + 12;
+      const anchor = isLeft ? 'end' : 'start';
+
+      return `
+        ${state.showDims ? `<!-- Extension ticks -->
+        <line x1="${xTickStart}" y1="${yTop}" x2="${xTickEnd}" y2="${yTop}" stroke="${colors.dimColor}" stroke-width="${colors.dimLineWidth}" stroke-linecap="round" />
+        <line x1="${xTickStart}" y1="${yBottom}" x2="${xTickEnd}" y2="${yBottom}" stroke="${colors.dimColor}" stroke-width="${colors.dimLineWidth}" stroke-linecap="round" />` : ''}
+
+        ${state.showDims ? `<!-- Vertical arrow stems pointing to ticks -->
+        <line x1="${x}" y1="${topArrowY}" x2="${x}" y2="${yTop + gap}" stroke="${colors.dimColor}" stroke-width="${colors.dimLineWidth}"${mk} />
+        <line x1="${x}" y1="${btmArrowY}" x2="${x}" y2="${yBottom - gap}" stroke="${colors.dimColor}" stroke-width="${colors.dimLineWidth}"${mk} />` : ''}
+
+        <!-- Bold Dimension Label -->
+        <text x="${labelX}" y="${midY}" text-anchor="${anchor}" dominant-baseline="central"
+              font-family="'Inter', system-ui, sans-serif" font-size="${fontSize}" font-weight="800" fill="${colors.textColor}">
+          ${escapeXml(text)}
+        </text>
+      `;
+    }
+
+    // Helper: Build horizontal dimension line + vertical extension drop lines + centered bold label
+    function makeHorizontalDimension(xLeft, xRight, dimY, text, colors, fontSize, isBelow, barY, showExt = true) {
+      const midX = (xLeft + xRight) / 2;
+      const { mk, gap } = arrowAttrs();
+
+      // Extension lines linking rebar end to dimension level
+      const extY1 = barY !== undefined ? barY + (isBelow ? 16 : -16) : dimY - 20;
+      const extY2 = dimY + (isBelow ? 24 : -24);
+
+      // One continuous line: two stems from the middle out to the ends; label sits off the line, away from the bar
+      const leftArrowX = midX;
+      const rightArrowX = midX;
+      const labelY = isBelow ? dimY + 10 : dimY - 10;
+      const baseline = isBelow ? 'hanging' : 'auto';
+
+      return `
+        ${showExt && state.showDims ? `<!-- Extension witness lines -->
+        <line x1="${xLeft}" y1="${extY1}" x2="${xLeft}" y2="${extY2}" stroke="${colors.dimColor}" stroke-width="${colors.dimLineWidth}" stroke-linecap="round" />
+        <line x1="${xRight}" y1="${extY1}" x2="${xRight}" y2="${extY2}" stroke="${colors.dimColor}" stroke-width="${colors.dimLineWidth}" stroke-linecap="round" />` : ''}
+
+        ${state.showDims ? `<!-- Horizontal Arrows -->
+        <line x1="${leftArrowX}" y1="${dimY}" x2="${xLeft + gap}" y2="${dimY}" stroke="${colors.dimColor}" stroke-width="${colors.dimLineWidth}"${mk} />
+        <line x1="${rightArrowX}" y1="${dimY}" x2="${xRight - gap}" y2="${dimY}" stroke="${colors.dimColor}" stroke-width="${colors.dimLineWidth}"${mk} />` : ''}
+
+        <!-- Bold Dimension Label -->
+        <text x="${midX}" y="${labelY}" text-anchor="middle" dominant-baseline="${baseline}"
+              font-family="'Inter', system-ui, sans-serif" font-size="${fontSize}" font-weight="800" fill="${colors.textColor}">
+          ${escapeXml(text)}
+        </text>
+      `;
+    }
+
+    // Each stirrup card starts from its reference drawing's hook corner and label; the selects can still change them
+    const stirrupPresets = {
+      'stirrup': ['left', 'split'],
+      'stirrup-tall': ['right', 'joint'],
+      'stirrup-wide': ['left', 'joint'],
+    };
+
+    // Event Listeners: Shape Selection
+    shapeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        shapeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.shape = btn.dataset.shape;
+        const preset = stirrupPresets[state.shape];
+        if (preset) {
+          [state.stirrupCorner, state.stirrupHookLabel] = preset;
+          document.getElementById('stirrup-corner').value = preset[0];
+          document.getElementById('stirrup-hook-label').value = preset[1];
+        }
+        activeShapeLabel.textContent = shapeNames[state.shape];
+        renderDiagram();
+      });
+    });
+
+    // Synchronize number inputs & range sliders
+    function syncInput(numEl, rangeEl, stateProp) {
+      // Clamp to the number box's own min/max. While typing, draw the clamped value but leave the box alone
+      // (so "3" on the way to "300" isn't overwritten); on blur/Enter write the clamped value back.
+      const clampVal = (raw) => {
+        const min = Number(numEl.min), max = Number(numEl.max);
+        const n = parseInt(raw, 10);
+        return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : state[stateProp];
+      };
+      numEl.addEventListener('input', (e) => {
+        const val = clampVal(e.target.value);
+        state[stateProp] = val;
+        rangeEl.value = val;
+        renderDiagram();
+      });
+      numEl.addEventListener('change', (e) => {
+        e.target.value = clampVal(e.target.value);
+      });
+      rangeEl.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value);
+        state[stateProp] = val;
+        numEl.value = val;
+        renderDiagram();
+      });
+    }
+
+    syncInput(numL1, rangeL1, 'l1');
+    syncInput(numL2, rangeL2, 'l2');
+    syncInput(numL3, rangeL3, 'l3');
+
+    // Continuous beam layout inputs
+    for (const [id, key] of [['cont-spans', 'spans'], ['cont-bars', 'bars']]) {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => {
+        const v = parseInt(el.value, 10);
+        if (!Number.isFinite(v)) return;
+        state[key] = Math.min(Number(el.max), Math.max(Number(el.min), v));
+        renderDiagram();
+      });
+      el.addEventListener('change', () => { el.value = state[key]; });
+    }
+    for (const [id, key] of [['stirrup-corner', 'stirrupCorner'], ['stirrup-hook-label', 'stirrupHookLabel'], ['lx-leg', 'lxLeg']]) {
+      document.getElementById(id).addEventListener('change', (e) => { state[key] = e.target.value; renderDiagram(); });
+    }
+    document.getElementById('lx-flip').addEventListener('change', (e) => { state.lxFlip = e.target.checked; renderDiagram(); });
+    document.getElementById('cont-beam-id').addEventListener('input', (e) => {
+      state.beamId = e.target.value.trim();
+      renderDiagram();
+    });
+
+    // Dimension lines toggle
+    document.getElementById('show-dims').addEventListener('change', (e) => {
+      state.showDims = e.target.checked;
+      renderDiagram();
+    });
+
+    // Font size slider
+    fontSizeSlider.addEventListener('input', (e) => {
+      state.fontSize = parseInt(e.target.value);
+      fontSizeBadge.textContent = `${state.fontSize}px`;
+      renderDiagram();
+    });
+
+    // Label format buttons
+    fmtButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        fmtButtons.forEach(b => {
+          b.classList.remove('active', 'bg-blue-50', 'border-blue-500', 'text-blue-700');
+          b.classList.add('bg-slate-50', 'text-slate-600', 'border-slate-200');
+        });
+        btn.classList.add('active', 'bg-blue-50', 'border-blue-500', 'text-blue-700');
+        state.format = btn.dataset.fmt;
+        renderDiagram();
+      });
+    });
+
+    // Custom Label text overrides
+    labelInputL1.addEventListener('input', (e) => {
+      state.names.l1 = e.target.value || 'L1';
+      renderDiagram();
+    });
+    labelInputL2.addEventListener('input', (e) => {
+      state.names.l2 = e.target.value || 'L2';
+      renderDiagram();
+    });
+    labelInputL3.addEventListener('input', (e) => {
+      state.names.l3 = e.target.value || 'L3';
+      renderDiagram();
+    });
+
+    // Custom color pickers: start from the active theme, then override per colour
+    const colorPickers = { barColor: 'color-bar', textColor: 'color-text', dimColor: 'color-dim' };
+    function applyTheme() {
+      state.colors = { ...themeColors[state.theme] };
+      for (const [key, id] of Object.entries(colorPickers)) document.getElementById(id).value = state.colors[key];
+    }
+    for (const [key, id] of Object.entries(colorPickers)) {
+      document.getElementById(id).addEventListener('input', (e) => {
+        state.colors[key] = e.target.value;
+        renderDiagram();
+      });
+    }
+    applyTheme();
+
+    // Color theme buttons
+    themeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        themeButtons.forEach(b => {
+          b.classList.remove('active', 'border-2', 'border-blue-600', 'bg-blue-50/50');
+          b.classList.add('border', 'border-slate-200');
+        });
+        btn.classList.add('active', 'border-2', 'border-blue-600', 'bg-blue-50/50');
+        btn.classList.remove('border-slate-200');
+        state.theme = btn.dataset.theme;
+        applyTheme();
+        renderDiagram();
+      });
+    });
+
+    // Bar thickness & bend radius
+    barThickSlider.addEventListener('input', (e) => {
+      state.barThickness = parseInt(e.target.value);
+      barThickBadge.textContent = `${state.barThickness}px`;
+      renderDiagram();
+    });
+
+    bendRadiusSlider.addEventListener('input', (e) => {
+      state.bendRadius = parseInt(e.target.value);
+      bendRadiusBadge.textContent = `${state.bendRadius}px`;
+      renderDiagram();
+    });
+
+    // Aspect ratio selector
+    document.querySelectorAll('.ratio-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active', 'bg-slate-200'));
+        btn.classList.add('active', 'bg-slate-200');
+        const ratio = parseFloat(btn.dataset.ratio);
+        state.viewWidth = Math.round(500 * ratio);
+        state.viewHeight = 500;
+        renderDiagram();
+      });
+    });
+
+    // Notification toast helper
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-msg');
+      toastMsg.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2600);
+    }
+
+    // Export: Copy SVG code
+    document.getElementById('btn-copy-svg').addEventListener('click', async () => {
+      const serializer = new XMLSerializer();
+      let source = serializer.serializeToString(svgEl);
+      if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+
+      // Clipboard API reports real failures; fall back to execCommand (returns false on failure, never throws)
+      const legacyCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = source;
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      };
+      const done = ok => showToast(ok ? 'SVG XML copied to clipboard!' : 'Failed to copy');
+
+      // Font fetch is async. ClipboardItem takes a promise, so the copy stays tied to this click
+      // (Safari drops clipboard access after an await). Falls back to the plain SVG if embedding fails.
+      const embedded = embedLabelFont(source).catch(err => {
+        console.warn('Font embed failed, copied SVG will use fallback font', err);
+        return source;
+      });
+      if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({
+            'text/plain': embedded.then(t => new Blob([t], { type: 'text/plain' }))
+          })]);
+          return done(true);
+        } catch (err) { /* fall through */ }
+      }
+      source = await embedded;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(source).then(() => done(true), () => done(legacyCopy()));
+      } else {
+        done(legacyCopy());
+      }
+    });
+
+    // Export: Download SVG
+    document.getElementById('btn-download-svg').addEventListener('click', async () => {
+      const serializer = new XMLSerializer();
+      let source = serializer.serializeToString(svgEl);
+      if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      // Embed Inter so the file looks the same on machines without the font
+      try {
+        source = await embedLabelFont(source);
+      } catch (err) {
+        console.warn('Font embed failed, SVG will use fallback font', err);
+      }
+
+      const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `rebar-${state.shape}-schedule.svg`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('SVG file downloaded!');
+    });
+
+    // An SVG drawn through <img> can't load the page's web fonts, so the PNG fell back to a system font.
+    // Embed Inter 800 (the only label weight) as a data: URL, subset by Google Fonts to just the label characters.
+    async function embedLabelFont(svgStr) {
+      const chars = [...new Set(Array.from(svgEl.querySelectorAll('text'), t => t.textContent.trim()).join(''))].join('');
+      if (!chars) return svgStr;
+      const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Inter:wght@800&text=${encodeURIComponent(chars)}`)).text();
+      const fontUrl = (css.match(/url\(([^)]+)\)/) || [])[1];
+      if (!fontUrl) return svgStr;
+      const blob = await (await fetch(fontUrl)).blob();
+      const dataUrl = await new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(blob);
+      });
+      const style = `<style>@font-face{font-family:'Inter';font-weight:800;src:url(${dataUrl});}</style>`;
+      return svgStr.replace(/(<svg[^>]*>)/, `$1${style}`);
+    }
+
+    // Export: Download 2000px High-Res PNG
+    document.getElementById('btn-download-png').addEventListener('click', async () => {
+      const serializer = new XMLSerializer();
+      let svgStr = serializer.serializeToString(svgEl);
+      try {
+        svgStr = await embedLabelFont(svgStr);
+      } catch (err) {
+        // Offline or blocked: export anyway with the fallback font
+        console.warn('Font embed failed, PNG will use fallback font', err);
+      }
+      const canvas = document.createElement('canvas');
+      const scale = 2.0; // 2x the cropped viewBox
+      const vb = svgEl.viewBox.baseVal;
+      canvas.width = Math.round(vb.width * scale);
+      canvas.height = Math.round(vb.height * scale);
+      const ctx = canvas.getContext('2d');
+
+      const img = new Image();
+      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      img.onload = () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.href = pngUrl;
+        link.download = state.shape.startsWith('cont-')
+        ? `rebar-${state.shape}-${state.spans}span-${Math.min(state.bars, state.spans)}bar.png`
+        : `rebar-${state.shape}-${state.l1}-${state.l2}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        showToast('High-Res PNG exported!');
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        showToast('PNG export failed');
+      };
+      img.src = url;
+    });
+
+    // Initial render
+    window.onload = () => {
+      renderDiagram();
+      if (document.fonts) document.fonts.ready.then(cropToContent);
+    };
+  </script>
+</body>
+</html>
