@@ -4,564 +4,664 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rebar & BBS Shape Diagram Generator</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <!-- Plus Jakarta Sans = page chrome. Inter 800 = the drawing's label font (the PNG/SVG export embeds it): keep it loaded. -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
-    input[type=range] { accent-color: #2563eb; }
-    .shape-card.active {
-      border-color: #2563eb;
-      background-color: #eff6ff;
-      box-shadow: 0 0 0 2px #3b82f6;
+    /* ---------- tokens: blueprint-saas-style ---------- */
+    :root {
+      --bg: #FFFFFF; --surface: #FFFFFF; --fill: #F2F6FA;
+      --ink: #2A3547; --ink-soft: #5A6A85; --steel: #7C8FAC; --rule: #DFE5EF;
+      --accent: #008C1F; --accent-tint: #E8FBDA; --accent-ink: #006B18; --accent-2: #49BEFF;
+      --dim: #2563EB; --bad: #C2410C; --bad-tint: #FDECE7;
+      --shadow: 0 1px 2px rgba(42,53,71,.06), 0 8px 24px rgba(42,53,71,.06);
+      --lift: 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent), 0 2px 4px rgba(16,24,40,.06), 0 12px 24px -6px rgba(16,24,40,.14);
+      --header-h: 68px;
+      color-scheme: light;
     }
+    * { box-sizing: border-box; margin: 0; }
+    /* The script hides panels with the hidden attribute: never let a display rule win */
+    [hidden] { display: none !important; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    body { background: var(--fill); color: var(--ink); font: 400 1rem/1.6 "Plus Jakarta Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; background: none; border: 0; padding: 0; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+    .ti { width: 20px; height: 20px; flex: none; stroke-width: 1.8; }
+    input[type=range] { accent-color: var(--accent); width: 100%; height: 22px; cursor: pointer; }
+
+    /* ---------- top bar ---------- */
+    .topbar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--rule); }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand .mark { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-tint); color: var(--accent); display: grid; place-items: center; flex: none; }
+    .brand h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; white-space: nowrap; }
+    .brand p { font-size: .8125rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .actions { display: flex; gap: 10px; flex: none; }
+
+    /* ---------- buttons: lift + ring on hover, ripple on click ---------- */
+    .btn {
+      position: relative; overflow: hidden; isolation: isolate;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
+      border-radius: 8px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font-weight: 600; font-size: .9375rem;
+      box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+      transition: box-shadow .2s, transform .2s, border-color .2s, color .2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: var(--lift); }
+    .btn:active { transform: translateY(0); }
+    .btn:not(.btn-solid):hover { border-color: var(--accent); color: var(--accent); }
+    .btn-solid { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-solid:hover { filter: brightness(1.08); }
+    .ripple { position: absolute; border-radius: 50%; pointer-events: none; z-index: -1; background: currentColor; opacity: .3; transform: scale(0); animation: ripple .55s ease-out forwards; }
+    @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } .ripple { display: none; } }
+
+    /* ---------- app shell: library | drawing | settings ---------- */
+    .app { display: grid; gap: 16px; padding: 16px; grid-template-columns: minmax(0, 1fr); }
+    .pane { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); min-width: 0; }
+    .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 10px 18px; border-bottom: 1px solid var(--rule); }
+    .pane-title { display: flex; align-items: center; gap: 10px; font-size: 1.0625rem; font-weight: 700; letter-spacing: -.01em; min-width: 0; }
+    .pane-title .n { color: var(--accent); font-weight: 700; }
+    @media (min-width: 1024px) {
+      .app { grid-template-columns: 304px minmax(0, 1fr) 384px; height: calc(100dvh - var(--header-h)); }
+      .pane { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+      .pane-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+    }
+    @media (max-width: 1023px) {
+      .topbar { height: auto; flex-wrap: wrap; padding: 12px 16px; }
+      .brand p { display: none; }
+    }
+    @media (max-width: 560px) {
+      .actions { width: 100%; } .actions .btn { flex: 1; padding: 0 10px; font-size: .875rem; }
+      .btn .lbl-long { display: none; }
+      .pane-head { flex-wrap: wrap; }
+      .pane .stage { min-height: 220px; margin: 10px; padding: 32px 10px; }
+      .pane .stage .title-block { display: none; }
+    }
+
+    /* ---------- shape library ---------- */
+    .lib { padding: 14px 18px 18px; }
+    .lib-group + .lib-group { margin-top: 18px; }
+    .lib-group h3 { font-size: .8125rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 8px; }
+    .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
+    .shape-card {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      min-height: 72px; padding: 8px 4px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface);
+      color: var(--ink); text-align: center; transition: transform .2s, border-color .2s, box-shadow .2s, color .2s;
+    }
+    .shape-card svg { width: 44px; height: 30px; color: var(--ink); }
+    .shape-card span { font-size: .75rem; font-weight: 600; line-height: 1.2; color: var(--ink-soft); }
+    .shape-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint), var(--shadow); }
+    .shape-card.active { border-color: var(--accent); background: var(--accent-tint); box-shadow: 0 0 0 1px var(--accent); }
+    .shape-card.active svg { color: var(--accent-ink); }
+    .shape-card.active span { color: var(--accent-ink); }
+
+    /* ---------- drawing ---------- */
+    .shape-name { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--rule); font-size: .8125rem; font-weight: 600; color: var(--accent); white-space: nowrap; flex: none; }
+    .pill .ti { width: 16px; height: 16px; }
+    .stage {
+      position: relative; flex: 1; min-height: 360px; margin: 16px; padding: 28px; display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background-color: var(--fill);
+      background-image:
+        linear-gradient(color-mix(in srgb, var(--steel) 22%, transparent) 1px, transparent 1px),
+        linear-gradient(90deg, color-mix(in srgb, var(--steel) 22%, transparent) 1px, transparent 1px),
+        linear-gradient(color-mix(in srgb, var(--steel) 10%, transparent) 1px, transparent 1px),
+        linear-gradient(90deg, color-mix(in srgb, var(--steel) 10%, transparent) 1px, transparent 1px);
+      background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+      background-position: -1px -1px;
+    }
+    /* blueprint axis bubbles + title block, faint, behind the sheet */
+    .stage .axis { position: absolute; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--steel); color: var(--steel); font-size: .6875rem; font-weight: 600; display: grid; place-items: center; opacity: .55; background: var(--fill); pointer-events: none; }
+    .stage .title-block { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: auto auto; border: 1px solid color-mix(in srgb, var(--steel) 55%, transparent); font-size: .6875rem; color: var(--steel); background: var(--fill); pointer-events: none; }
+    .stage .title-block span { padding: 2px 8px; border-left: 1px solid color-mix(in srgb, var(--steel) 55%, transparent); }
+    .stage .title-block span:first-child { border-left: 0; font-weight: 600; }
+    #rebar-svg { position: relative; width: 100%; height: 100%; max-height: 100%; user-select: none; filter: drop-shadow(0 1px 2px rgba(42,53,71,.08)) drop-shadow(0 8px 24px rgba(42,53,71,.08)); }
+    .statusbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--rule); }
+    .stats { display: flex; flex-wrap: wrap; gap: 24px; }
+    .stat { display: grid; font-size: .75rem; color: var(--ink-soft); line-height: 1.3; }
+    .stat strong { font-size: 1rem; font-weight: 700; color: var(--ink); }
+    .stat .val { color: var(--dim); }
+    .swatches { display: flex; gap: 14px; font-size: .8125rem; font-weight: 600; color: var(--ink-soft); }
+    .swatches label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    .swatches input { width: 30px; height: 30px; padding: 2px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); cursor: pointer; }
+
+    /* ---------- settings ---------- */
+    .sec { border-bottom: 1px solid var(--rule); }
+    .sec:last-child { border-bottom: 0; }
+    .sec > summary { display: flex; align-items: center; gap: 10px; padding: 14px 18px; cursor: pointer; list-style: none; font-weight: 700; font-size: .9375rem; user-select: none; }
+    .sec > summary::-webkit-details-marker { display: none; }
+    .sec > summary .ico { width: 32px; height: 32px; border-radius: 8px; background: var(--accent-tint); color: var(--accent); display: grid; place-items: center; flex: none; }
+    .sec > summary .ico .ti { width: 19px; height: 19px; }
+    .sec > summary .tag { font-size: .8125rem; font-weight: 500; color: var(--ink-soft); }
+    .sec > summary::after { content: ''; margin-left: auto; width: 7px; height: 7px; border-right: 2px solid var(--steel); border-bottom: 2px solid var(--steel); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
+    .sec:not([open]) > summary::after { transform: rotate(-45deg); }
+    .sec > summary:hover { background: var(--fill); }
+    .sec-body { padding: 2px 18px 18px; display: grid; gap: 16px; }
+    .sec-shape { background: linear-gradient(var(--accent-tint), var(--surface) 70%); }
+
+    .field { display: grid; gap: 6px; }
+    .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .field-label { font-size: .875rem; font-weight: 600; color: var(--ink); }
+    .field-label .k { color: var(--dim); font-weight: 700; }
+    .unit { display: inline-flex; align-items: center; height: 36px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+    .unit:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+    .unit input { width: 72px; height: 100%; border: 0; padding: 0 8px; text-align: right; font-weight: 700; background: none; outline: none; }
+    .unit input.sm { width: 52px; }
+    .unit em { font-style: normal; font-size: .8125rem; color: var(--ink-soft); padding: 0 10px; height: 100%; display: grid; place-items: center; background: var(--fill); border-left: 1px solid var(--rule); }
+    .input, .select { height: 40px; width: 100%; padding: 0 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); font-size: .9375rem; font-weight: 600; transition: border-color .2s, box-shadow .2s; }
+    .input:hover, .select:hover { border-color: var(--steel); }
+    .input:focus, .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
+    .input:disabled { background: var(--fill); color: var(--steel); }
+    .center { text-align: center; }
+    .hint { font-size: .8125rem; line-height: 1.5; color: var(--ink-soft); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: .875rem; font-weight: 600; cursor: pointer; }
+    .check input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex: none; }
+    .badge { font-size: .8125rem; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--accent-tint); color: var(--accent-ink); }
+
+    /* segmented buttons: angle presets, label format, ratio */
+    .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+    .seg-btn { height: 34px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--rule); background: var(--surface); font-size: .8125rem; font-weight: 600; color: var(--ink-soft); white-space: nowrap; transition: border-color .2s, color .2s, background-color .2s; }
+    .seg-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .seg-btn.active { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-ink); }
+    .seg.tight .seg-btn { height: 32px; padding: 0 12px; }
+
+    /* drawing colour presets */
+    .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .theme-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border: 1px solid var(--rule); border-radius: 10px; font-size: .8125rem; font-weight: 600; color: var(--ink-soft); transition: transform .2s, border-color .2s, box-shadow .2s; }
+    .theme-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .theme-btn.active { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-ink); }
+    .theme-btn i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+
+    /* toast (the script toggles opacity-0 / translate-y-3) */
+    .toast { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--accent); box-shadow: 0 0 0 3px var(--accent-tint), var(--shadow); font-size: .9375rem; font-weight: 600; pointer-events: none; transition: opacity .3s, transform .3s; }
+    .toast .ti { color: var(--accent); }
+    .toast.opacity-0 { opacity: 0; }
+    .toast.translate-y-3 { transform: translateY(12px); }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col p-3 md:p-6 lg:p-8">
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7m0 2.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z" /><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></symbol>
+    <symbol id="i-file-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M12 17v-6" /><path d="M9.5 14.5l2.5 2.5l2.5 -2.5" /></symbol>
+    <symbol id="i-photo-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 8h.01" /><path d="M12.5 21h-6.5a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v6.5" /><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l4 4" /><path d="M14 14l1 -1c.653 -.629 1.413 -.815 2.13 -.559" /><path d="M19 16v6" /><path d="M22 19l-3 3l-3 -3" /></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" /><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></symbol>
+    <symbol id="i-layout-columns" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" /><path d="M12 4l0 16" /></symbol>
+    <symbol id="i-adjustments-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M4 6l8 0" /><path d="M16 6l4 0" /><path d="M8 12m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M4 12l2 0" /><path d="M10 12l10 0" /><path d="M17 18m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M4 18l11 0" /><path d="M19 18l1 0" /></symbol>
+    <symbol id="i-frame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l16 0" /><path d="M4 17l16 0" /><path d="M7 4l0 16" /><path d="M17 4l0 16" /></symbol>
+    <symbol id="i-ruler-measure" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19.875 12c.621 0 1.125 .512 1.125 1.143v5.714c0 .631 -.504 1.143 -1.125 1.143h-15.875a1 1 0 0 1 -1 -1v-5.857c0 -.631 .504 -1.143 1.125 -1.143h15.75z" /><path d="M9 12v2" /><path d="M6 12v3" /><path d="M12 12v3" /><path d="M18 12v3" /><path d="M15 12v2" /><path d="M3 3v4" /><path d="M3 5h18" /><path d="M21 3v4" /></symbol>
+    <symbol id="i-angle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 19h-18l9 -15" /><path d="M20.615 15.171h.015" /><path d="M19.515 11.771h.015" /><path d="M17.715 8.671h.015" /><path d="M15.415 5.971h.015" /></symbol>
+    <symbol id="i-anchor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v12m-8 -8a8 8 0 0 0 16 0m1 0h-2m-14 0h-2" /><path d="M12 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /></symbol>
+    <symbol id="i-typography" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l3 0" /><path d="M14 20l7 0" /><path d="M6.9 15l6.9 0" /><path d="M10.2 6.3l5.8 13.7" /><path d="M5 20l6 -16l2 0l7 16" /></symbol>
+    <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /><path d="M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+    <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M9 12l2 2l4 -4" /></symbol>
+  </svg>
 
-  <!-- Header -->
-  <header class="max-w-7xl w-full mx-auto mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-    <div>
-      <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-        <span>🏗️ Rebar BBS Diagram Generator</span>
-        <span class="text-xs bg-blue-100 text-blue-800 font-semibold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Engineering CAD</span>
-      </h1>
-      <p class="text-sm text-slate-500 mt-1">
-        Interactive standard bending schedule shapes with proportional length rendering, bold labels, and high-res exports.
-      </p>
+  <!-- Top bar: brand + export -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="24" height="18" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"><path d="M 12 6 L 12 28 A 4 4 0 0 0 16 32 L 44 32 A 4 4 0 0 0 48 28 L 48 6"/></svg>
+      </span>
+      <div style="min-width:0">
+        <h1>Rebar shape diagrams</h1>
+        <p>Draw a bending-schedule shape, label its legs, export the picture for Admin → Shapes.</p>
+      </div>
     </div>
-    
-    <!-- Top Action Buttons -->
-    <div class="flex items-center gap-2 self-start md:self-auto">
-      <button id="btn-copy-svg" class="px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg shadow-sm transition flex items-center gap-1.5">
-        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-        Copy SVG
-      </button>
-      <button id="btn-download-svg" class="px-3.5 py-2 text-xs font-semibold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-lg shadow-sm transition flex items-center gap-1.5">
-        <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-        Save SVG
-      </button>
-      <button id="btn-download-png" class="px-4 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-md shadow-blue-500/20 transition flex items-center gap-1.5 active:scale-95">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-        Export PNG (2000px)
-      </button>
+    <div class="actions">
+      <button id="btn-copy-svg" type="button" class="btn"><svg class="ti" aria-hidden="true"><use href="#i-copy"/></svg>Copy SVG</button>
+      <button id="btn-download-svg" type="button" class="btn"><svg class="ti" aria-hidden="true"><use href="#i-file-download"/></svg>Save SVG</button>
+      <button id="btn-download-png" type="button" class="btn btn-solid"><svg class="ti" aria-hidden="true"><use href="#i-photo-down"/></svg><span>Export PNG<span class="lbl-long"> · 2000 px</span></span></button>
     </div>
   </header>
 
-  <!-- Shape Selector Strip -->
-  <section class="max-w-7xl w-full mx-auto mb-6 bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-sm">
-    <div class="flex items-center justify-between mb-2.5 px-1">
-      <span class="text-xs font-bold tracking-wider text-slate-500 uppercase">Select Rebar Shape:</span>
-      <span id="active-shape-name" class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">U-Shape Up (Standard)</span>
-    </div>
-    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2" id="shape-selector">
-      <!-- Shape 1: U-Up -->
-      <button data-shape="u-up" class="shape-card active p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 12 10 L 12 28 A 4 4 0 0 0 16 32 L 44 32 A 4 4 0 0 0 48 28 L 48 10" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">U-Up</span>
-      </button>
-      <!-- Shape 2: U-Down -->
-      <button data-shape="u-down" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 12 30 L 12 12 A 4 4 0 0 1 16 8 L 44 8 A 4 4 0 0 1 48 12 L 48 30" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">U-Down</span>
-      </button>
-      <!-- Shape 3: L-Up-Left -->
-      <button data-shape="l-up-left" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 14 8 L 14 28 A 4 4 0 0 0 18 32 L 50 32" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">L Up-Left</span>
-      </button>
-      <!-- Shape 4: L-Down-Left -->
-      <button data-shape="l-down-left" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 14 32 L 14 12 A 4 4 0 0 1 18 8 L 50 8" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">L Down-Left</span>
-      </button>
-      <!-- Shape 5: L-Up-Right -->
-      <button data-shape="l-up-right" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 10 32 L 42 32 A 4 4 0 0 0 46 28 L 46 8" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">L Up-Right</span>
-      </button>
-      <!-- Shape 6: L-Down-Right -->
-      <button data-shape="l-down-right" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 10 8 L 42 8 A 4 4 0 0 1 46 12 L 46 32" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">L Down-Right</span>
-      </button>
-      <!-- Shape 7: Straight -->
-      <button data-shape="straight" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 8 20 L 52 20" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Straight</span>
-      </button>
-      <!-- Cranked bar: flat L1, L2 rising at the crank angle, flat L3 -->
-      <button data-shape="crank" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 6 30 H 20 L 38 12 H 54" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Cranked</span>
-      </button>
-      <!-- Shape 8: Continuous beam top bars -->
-      <button data-shape="cont-top" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 6 22 V 10 H 34 M 26 15 H 54 V 27" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Cont. Top</span>
-      </button>
-      <!-- Shape 9: Continuous beam bottom bars -->
-      <button data-shape="cont-bottom" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 6 18 V 30 H 34 M 26 25 H 54 V 13" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Cont. Bottom</span>
-      </button>
-      <!-- Shape 15: Straight bar with L2 over it and L1 / L3 under its two ends -->
-      <button data-shape="straight-3" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 6 16 L 54 16" stroke-linecap="round"/>
-          <path d="M 9 27 h 7 M 44 27 h 7" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Straight L1·L2·L3</span>
-      </button>
-      <!-- Shape 10: Long L, leg right (L1 / L2 / L3) -->
-      <button data-shape="lx-right" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 6 12 H 50 V 32" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Long L-Right</span>
-      </button>
-      <!-- Shape 11: Long L, leg left (L1 / L2 / L3) -->
-      <button data-shape="lx-left" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 10 32 V 12 H 54" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Long L-Left</span>
-      </button>
-      <!-- Shape 12: Stirrup ring with 135° hooks (L1..L6) -->
-      <button data-shape="stirrup" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <rect x="12" y="7" width="36" height="26" rx="5"/>
-          <path d="M 18 7 l 8 8 M 12 13 l 8 8" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Outer Ring</span>
-      </button>
-      <!-- Shape 12b: Tall stirrup, hooks at the top-right corner, "L1 - L6" label -->
-      <button data-shape="stirrup-tall" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <rect x="21" y="3" width="18" height="34" rx="4"/>
-          <path d="M 34 3 l -6 6 M 39 8 l -6 6" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Inner Ring Y</span>
-      </button>
-      <!-- Shape 12c: Wide stirrup, hooks at the top-left corner, "L1 - L6" label -->
-      <button data-shape="stirrup-wide" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <rect x="5" y="11" width="50" height="20" rx="3"/>
-          <path d="M 10 11 l 7 6 M 5 16 l 7 6" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Inner Ring X</span>
-      </button>
-      <!-- Shape 12d: Triangular tie round three corner bars -->
-      <button data-shape="tri-tie" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M 22 18 L 13 18 L 44 4 V 36 L 13 22 L 22 22" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="11" cy="20" r="2.5"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Triangle Tie</span>
-      </button>
-      <!-- Shape 12e: Trapezoid tie, short side left, hooks at the top-left corner -->
-      <button data-shape="trap-tie" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M 16 14 L 46 3 V 37 L 16 26 Z M 19 13 l 9 4 M 16 17 l 9 4" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Trapezoid Tie</span>
-      </button>
-      <!-- Shape 12f: Circular tie inside a round column -->
-      <button data-shape="circ-tie" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
-          <circle cx="30" cy="20" r="17" stroke-width="1.5"/>
-          <circle cx="30" cy="20" r="12"/>
-          <path d="M 21 13 l 4 3 M 19 16 l 4 3" stroke-linecap="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Circular Tie</span>
-      </button>
-      <!-- Shape 13: Link (single leg with 135° hooks) -->
-      <button data-shape="link" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
-          <path d="M 35 12 L 31 6 Q 27 4 27 9 V 31 Q 27 36 31 34 L 35 28" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Link</span>
-      </button>
-      <!-- Shape 14: Span break at a column -->
-      <button data-shape="span-break" class="shape-card p-2.5 rounded-xl border border-slate-200 hover:border-blue-400 bg-white transition flex flex-col items-center gap-1.5 text-center">
-        <svg class="w-12 h-8" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
-          <path d="M 3 20 H 57 M 24 8 V 33 M 36 8 V 33 M 20 8 H 28 V 4 L 32 12 V 8 H 40 M 20 33 H 28 V 29 L 32 37 V 33 H 40" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span class="text-[11px] font-semibold text-slate-700 leading-tight">Span Break</span>
-      </button>
-    </div>
-  </section>
+  <main class="app">
 
-  <!-- Main Content Grid -->
-  <div class="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
-
-    <!-- Interactive Live SVG Canvas (7 cols on lg) -->
-    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 md:p-6 flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div class="flex items-center gap-2">
-          <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Live Dimension Preview</span>
+    <!-- 1 · Shape library -->
+    <nav class="pane" aria-labelledby="lib-title">
+      <div class="pane-head">
+        <h2 id="lib-title" class="pane-title"><span class="n">1</span> Pick a shape</h2>
+      </div>
+      <div id="shape-selector" class="pane-scroll lib">
+        <div class="lib-group">
+          <h3>Open bars</h3>
+          <div class="lib-grid">
+            <button type="button" data-shape="u-up" class="shape-card active" aria-pressed="true" title="U-Shape Up (Standard)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 12 10 L 12 28 A 4 4 0 0 0 16 32 L 44 32 A 4 4 0 0 0 48 28 L 48 10" stroke-linecap="round"/>
+              </svg>
+              <span>U-Up</span>
+            </button>
+            <button type="button" data-shape="u-down" class="shape-card" aria-pressed="false" title="U-Shape Down (Inverted)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 12 30 L 12 12 A 4 4 0 0 1 16 8 L 44 8 A 4 4 0 0 1 48 12 L 48 30" stroke-linecap="round"/>
+              </svg>
+              <span>U-Down</span>
+            </button>
+            <button type="button" data-shape="l-up-left" class="shape-card" aria-pressed="false" title="L-Shape Up-Left (90°)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 14 8 L 14 28 A 4 4 0 0 0 18 32 L 50 32" stroke-linecap="round"/>
+              </svg>
+              <span>L Up-Left</span>
+            </button>
+            <button type="button" data-shape="l-down-left" class="shape-card" aria-pressed="false" title="L-Shape Down-Left (90°)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 14 32 L 14 12 A 4 4 0 0 1 18 8 L 50 8" stroke-linecap="round"/>
+              </svg>
+              <span>L Down-Left</span>
+            </button>
+            <button type="button" data-shape="l-up-right" class="shape-card" aria-pressed="false" title="L-Shape Up-Right (90°)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 10 32 L 42 32 A 4 4 0 0 0 46 28 L 46 8" stroke-linecap="round"/>
+              </svg>
+              <span>L Up-Right</span>
+            </button>
+            <button type="button" data-shape="l-down-right" class="shape-card" aria-pressed="false" title="L-Shape Down-Right (90°)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 10 8 L 42 8 A 4 4 0 0 1 46 12 L 46 32" stroke-linecap="round"/>
+              </svg>
+              <span>L Down-Right</span>
+            </button>
+            <button type="button" data-shape="straight" class="shape-card" aria-pressed="false" title="Straight Bar (No Bends)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 8 20 L 52 20" stroke-linecap="round"/>
+              </svg>
+              <span>Straight</span>
+            </button>
+            <button type="button" data-shape="crank" class="shape-card" aria-pressed="false" title="Cranked Bar (L1 · L2 · L3)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 6 30 H 20 L 38 12 H 54" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Cranked</span>
+            </button>
+            <button type="button" data-shape="straight-3" class="shape-card" aria-pressed="false" title="Straight Bar (L1 · L2 · L3)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 6 16 L 54 16" stroke-linecap="round"/>
+              <path d="M 9 27 h 7 M 44 27 h 7" stroke-width="2" stroke-linecap="round"/>
+              </svg>
+              <span>Straight L1·L2·L3</span>
+            </button>
+            <button type="button" data-shape="lx-right" class="shape-card" aria-pressed="false" title="Long L, Leg Right (L1 · L2 · L3)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 6 12 H 50 V 32" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Long L-Right</span>
+            </button>
+            <button type="button" data-shape="lx-left" class="shape-card" aria-pressed="false" title="Long L, Leg Left (L1 · L2 · L3)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 10 32 V 12 H 54" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Long L-Left</span>
+            </button>
+          </div>
         </div>
-        <!-- Aspect Ratio Quick Switch -->
-        <div class="flex items-center gap-1 text-xs">
-          <span class="text-slate-400 mr-1 hidden sm:inline">Ratio:</span>
-          <button data-ratio="2" class="ratio-btn px-2 py-1 bg-slate-100 font-medium text-slate-600 rounded hover:bg-slate-200 active">2:1</button>
-          <button data-ratio="1.77" class="ratio-btn px-2 py-1 font-medium text-slate-600 rounded hover:bg-slate-200">16:9</button>
-          <button data-ratio="2.4" class="ratio-btn px-2 py-1 font-medium text-slate-600 rounded hover:bg-slate-200">Wide</button>
+        <div class="lib-group">
+          <h3>Continuous beam</h3>
+          <div class="lib-grid">
+            <button type="button" data-shape="cont-top" class="shape-card" aria-pressed="false" title="Continuous Beam – Top Bars">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 6 22 V 10 H 34 M 26 15 H 54 V 27" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Cont. Top</span>
+            </button>
+            <button type="button" data-shape="cont-bottom" class="shape-card" aria-pressed="false" title="Continuous Beam – Bottom Bars">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 6 18 V 30 H 34 M 26 25 H 54 V 13" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Cont. Bottom</span>
+            </button>
+            <button type="button" data-shape="span-break" class="shape-card" aria-pressed="false" title="Span Break at Column">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M 3 20 H 57 M 24 8 V 33 M 36 8 V 33 M 20 8 H 28 V 4 L 32 12 V 8 H 40 M 20 33 H 28 V 29 L 32 37 V 33 H 40" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Span Break</span>
+            </button>
+          </div>
+        </div>
+        <div class="lib-group">
+          <h3>Rings, ties & links</h3>
+          <div class="lib-grid">
+            <button type="button" data-shape="stirrup" class="shape-card" aria-pressed="false" title="Outer Ring, 135° Hooks (L1 … L6)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <rect x="12" y="7" width="36" height="26" rx="5"/>
+              <path d="M 18 7 l 8 8 M 12 13 l 8 8" stroke-linecap="round"/>
+              </svg>
+              <span>Outer Ring</span>
+            </button>
+            <button type="button" data-shape="stirrup-tall" class="shape-card" aria-pressed="false" title="Inner Ring along Y, Hooks Top-Right (L1 - L6)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <rect x="21" y="3" width="18" height="34" rx="4"/>
+              <path d="M 34 3 l -6 6 M 39 8 l -6 6" stroke-linecap="round"/>
+              </svg>
+              <span>Inner Ring Y</span>
+            </button>
+            <button type="button" data-shape="stirrup-wide" class="shape-card" aria-pressed="false" title="Inner Ring along X, Hooks Top-Left (L1 - L6)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <rect x="5" y="11" width="50" height="20" rx="3"/>
+              <path d="M 10 11 l 7 6 M 5 16 l 7 6" stroke-linecap="round"/>
+              </svg>
+              <span>Inner Ring X</span>
+            </button>
+            <button type="button" data-shape="tri-tie" class="shape-card" aria-pressed="false" title="Triangular Tie (L1 … L5, e)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M 22 18 L 13 18 L 44 4 V 36 L 13 22 L 22 22" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="11" cy="20" r="2.5"/>
+              </svg>
+              <span>Triangle Tie</span>
+            </button>
+            <button type="button" data-shape="trap-tie" class="shape-card" aria-pressed="false" title="Trapezoid Tie (L1 … L6)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M 16 14 L 46 3 V 37 L 16 26 Z M 19 13 l 9 4 M 16 17 l 9 4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Trapezoid Tie</span>
+            </button>
+            <button type="button" data-shape="circ-tie" class="shape-card" aria-pressed="false" title="Circular Tie (d, CD)">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="30" cy="20" r="17" stroke-width="1.5"/>
+              <circle cx="30" cy="20" r="12"/>
+              <path d="M 21 13 l 4 3 M 19 16 l 4 3" stroke-linecap="round"/>
+              </svg>
+              <span>Circular Tie</span>
+            </button>
+            <button type="button" data-shape="link" class="shape-card" aria-pressed="false" title="Link, 135° Hooks Both Ends">
+              <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
+              <path d="M 35 12 L 31 6 Q 27 4 27 9 V 31 Q 27 36 31 34 L 35 28" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>Link</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- 2 · Live drawing -->
+    <section class="pane" aria-labelledby="active-shape-name">
+      <div class="pane-head">
+        <h2 class="pane-title"><span class="n">2</span> <span id="active-shape-name" class="shape-name">U-Shape Up (Standard)</span>
+          <span class="pill"><svg class="ti" aria-hidden="true"><use href="#i-eye"/></svg>Live</span></h2>
+        <div class="seg tight" role="group" aria-label="Aspect ratio">
+          <button type="button" data-ratio="2" class="ratio-btn seg-btn active" aria-pressed="true">2:1</button>
+          <button type="button" data-ratio="1.77" class="ratio-btn seg-btn" aria-pressed="false">16:9</button>
+          <button type="button" data-ratio="2.4" class="ratio-btn seg-btn" aria-pressed="false">Wide</button>
         </div>
       </div>
 
-      <!-- Diagram Viewport Area -->
-      <div class="flex-1 min-h-[360px] md:min-h-[460px] flex items-center justify-center p-2 mt-3 bg-slate-50/70 border border-slate-200/80 rounded-xl relative overflow-hidden">
-        <!-- Blueprint subtle grid pattern -->
-        <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(#000 1px, transparent 1px); background-size: 20px 20px;"></div>
-        
-        <svg id="rebar-svg" viewBox="0 0 1000 500" class="w-full h-auto max-h-[500px] select-none" xmlns="http://www.w3.org/2000/svg">
+      <div class="stage">
+        <span class="axis" style="left:12px;top:12px">A</span>
+        <span class="axis" style="left:50%;top:12px;transform:translateX(-50%)">B</span>
+        <span class="axis" style="right:12px;top:12px">C</span>
+        <span class="axis" style="left:12px;top:50%;transform:translateY(-50%)">1</span>
+        <span class="axis" style="left:12px;bottom:12px">2</span>
+        <div class="title-block" aria-hidden="true"><span>BBS</span><span>Shape sheet · not to scale</span></div>
+        <svg id="rebar-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rebar shape drawing">
           <!-- Dynamically populated via JavaScript -->
         </svg>
       </div>
 
-      <!-- Quick Info Bar -->
-      <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between text-xs text-slate-500 gap-2">
-        <div class="flex items-center gap-3">
-          <span>Total Cut Length: <strong id="total-length-val" class="text-slate-800 mono font-bold">1400 mm</strong></span>
-          <span class="hidden sm:inline">|</span>
-          <span class="hidden sm:inline">Bends: <strong id="total-bends-val" class="text-slate-800">2 × 90°</strong></span>
+      <div class="statusbar">
+        <div class="stats">
+          <span class="stat">Total cut length <strong id="total-length-val" class="val">1400 mm</strong></span>
+          <span class="stat">Bends <strong id="total-bends-val">2 × 90°</strong></span>
         </div>
         <!-- Custom colors (a preset theme resets these) -->
-        <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-600">
-          <label class="flex items-center gap-1 cursor-pointer">Bar <input id="color-bar" type="color" class="w-7 h-6 p-0 border border-slate-300 rounded cursor-pointer"></label>
-          <label class="flex items-center gap-1 cursor-pointer">Label <input id="color-text" type="color" class="w-7 h-6 p-0 border border-slate-300 rounded cursor-pointer"></label>
-          <label class="flex items-center gap-1 cursor-pointer">Lines <input id="color-dim" type="color" class="w-7 h-6 p-0 border border-slate-300 rounded cursor-pointer"></label>
+        <div class="swatches">
+          <label>Bar <input id="color-bar" type="color"></label>
+          <label>Label <input id="color-text" type="color"></label>
+          <label>Lines <input id="color-dim" type="color"></label>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Parameter & Customization Controls (5 cols on lg) -->
-    <div class="lg:col-span-5 flex flex-col gap-5">
-
-      <!-- Continuous beam layout (only for the Cont. Top / Cont. Bottom shapes) -->
-      <div id="card-cont" hidden class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <span>🏗️ Continuous Beam Layout</span>
-          </h2>
-          <span class="text-xs text-slate-400">Spans, bars, names</span>
-        </div>
-        <div class="grid grid-cols-3 gap-3 text-xs">
-          <label class="space-y-1">
-            <span class="block font-semibold text-slate-700">Spans</span>
-            <input id="cont-spans" type="number" min="1" max="8" value="4" class="w-full px-2 py-1 border border-slate-300 rounded font-bold text-slate-800 mono">
-          </label>
-          <label class="space-y-1">
-            <span class="block font-semibold text-slate-700">Bars</span>
-            <input id="cont-bars" type="number" min="1" max="8" value="3" class="w-full px-2 py-1 border border-slate-300 rounded font-bold text-slate-800 mono">
-          </label>
-          <label class="space-y-1">
-            <span class="block font-semibold text-slate-700">Beam ID</span>
-            <input id="cont-beam-id" type="text" maxlength="8" value="B1" class="w-full px-2 py-1 border border-slate-300 rounded font-bold text-slate-800 mono">
-          </label>
-        </div>
-        <p class="mt-3 text-[11px] text-slate-500 leading-snug">Top bars lap at mid-span, bottom bars lap at the column face. Laps are spread evenly over the spans; bars are capped at the span count.</p>
+    <!-- 3 · Settings -->
+    <aside class="pane" aria-labelledby="insp-title">
+      <div class="pane-head">
+        <h2 id="insp-title" class="pane-title"><span class="n">3</span> Adjust</h2>
       </div>
+      <div class="pane-scroll">
 
-      <!-- Long L options (only for Long L-Right / Long L-Left) -->
-      <div id="card-lx" hidden class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <h2 class="text-sm font-bold text-slate-900 tracking-tight mb-3">📐 Long L Options</h2>
-        <label class="block space-y-1 text-xs">
-          <span class="block font-semibold text-slate-700">Name on the vertical leg</span>
-          <select id="lx-leg" class="w-full px-2 py-1 border border-slate-300 rounded font-semibold text-slate-800">
-            <option value="l3">L3 on the leg · L1 under the free end</option>
-            <option value="l1">L1 on the leg · L3 under the free end</option>
-          </select>
-        </label>
-        <label class="mt-3 flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-          <input id="lx-flip" type="checkbox" class="rounded"> Flip (leg points up, L2 label below)
-        </label>
-        <p class="mt-3 text-[11px] text-slate-500 leading-snug">The leg's height comes from that name's slider (L3 or L1). The name under the free end is a label only.</p>
-      </div>
+        <!-- Continuous beam layout (only for the Cont. Top / Cont. Bottom shapes) -->
+        <details id="card-cont" hidden open class="sec sec-shape">
+          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-layout-columns"/></svg></span>Continuous beam <span class="tag">spans, bars, ID</span></summary>
+          <div class="sec-body">
+            <div class="grid-3">
+              <label class="field">
+                <span class="field-label">Spans</span>
+                <input id="cont-spans" type="number" min="1" max="8" value="4" class="input">
+              </label>
+              <label class="field">
+                <span class="field-label">Bars</span>
+                <input id="cont-bars" type="number" min="1" max="8" value="3" class="input">
+              </label>
+              <label class="field">
+                <span class="field-label">Beam ID</span>
+                <input id="cont-beam-id" type="text" maxlength="8" value="B1" class="input">
+              </label>
+            </div>
+            <p class="hint">Top bars lap at mid-span, bottom bars lap at the column face. Laps spread evenly over the spans; bars are capped at the span count.</p>
+          </div>
+        </details>
 
-      <!-- Stirrup options (only for the Stirrup shape) -->
-      <div id="card-stirrup" hidden class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <h2 class="text-sm font-bold text-slate-900 tracking-tight mb-3">🔁 Stirrup Options</h2>
-        <div class="grid grid-cols-2 gap-3 text-xs">
-          <label class="space-y-1">
-            <span class="block font-semibold text-slate-700">Hook corner</span>
-            <select id="stirrup-corner" class="w-full px-2 py-1 border border-slate-300 rounded font-semibold text-slate-800">
-              <option value="left">Top-left</option>
-              <option value="right">Top-right</option>
-            </select>
-          </label>
-          <label class="space-y-1">
-            <span class="block font-semibold text-slate-700">Hook labels</span>
-            <select id="stirrup-hook-label" class="w-full px-2 py-1 border border-slate-300 rounded font-semibold text-slate-800">
-              <option value="split">L1 and L6 apart</option>
-              <option value="joint">"L1 - L6" together</option>
-            </select>
-          </label>
-        </div>
-        <p class="mt-3 text-[11px] text-slate-500 leading-snug">L1 slider = hook length (L1 and L6) · L2 = width (top L2, bottom L4) · L3 = height (right L3, left L5).</p>
-      </div>
+        <!-- Long L options (only for Long L-Right / Long L-Left) -->
+        <details id="card-lx" hidden open class="sec sec-shape">
+          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-adjustments-horizontal"/></svg></span>Long L</summary>
+          <div class="sec-body">
+            <label class="field">
+              <span class="field-label">Name on the vertical leg</span>
+              <select id="lx-leg" class="select">
+                <option value="l3">L3 on the leg · L1 under the free end</option>
+                <option value="l1">L1 on the leg · L3 under the free end</option>
+              </select>
+            </label>
+            <label class="check"><input id="lx-flip" type="checkbox"> Flip: leg points up, L2 label below</label>
+            <p class="hint">The leg's height comes from that name's length (L3 or L1). The name under the free end is a label only.</p>
+          </div>
+        </details>
 
-      <!-- Dimension Leg Lengths Card -->
-      <div id="card-legs" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
-            <span>📏 Leg Dimensions (Lengths)</span>
-          </h2>
-          <span class="text-xs text-slate-400">Changes rebar shape size</span>
-        </div>
+        <!-- Stirrup options (only for the Stirrup shapes) -->
+        <details id="card-stirrup" hidden open class="sec sec-shape">
+          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-frame"/></svg></span>Stirrup</summary>
+          <div class="sec-body">
+            <div class="grid-2">
+              <label class="field">
+                <span class="field-label">Hook corner</span>
+                <select id="stirrup-corner" class="select">
+                  <option value="left">Top-left</option>
+                  <option value="right">Top-right</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">Hook labels</span>
+                <select id="stirrup-hook-label" class="select">
+                  <option value="split">L1 and L6 apart</option>
+                  <option value="joint">"L1 - L6" together</option>
+                </select>
+              </label>
+            </div>
+            <p class="hint">L1 = hook length (L1 and L6) · L2 = width (top L2, bottom L4) · L3 = height (right L3, left L5).</p>
+          </div>
+        </details>
 
-        <div class="space-y-4">
-          <!-- L1 Control -->
-          <div id="row-len-l1" class="space-y-1.5 transition">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-700 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span> Leg 1 Length (L1)
-              </span>
-              <div class="flex items-center gap-1">
-                <input id="num-l1" type="number" min="50" max="12000" step="10" value="300" class="w-20 px-2 py-0.5 text-right font-bold text-slate-800 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 text-xs mono">
-                <span class="text-slate-500 text-xs">mm</span>
+        <!-- Leg lengths -->
+        <details id="card-legs" open class="sec">
+          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-ruler-measure"/></svg></span>Leg lengths</summary>
+          <div class="sec-body">
+            <div id="row-len-l1">
+              <div class="field-head">
+                <label for="num-l1" class="field-label"><span class="k">L1</span> · leg 1</label>
+                <span class="unit"><input id="num-l1" type="number" min="50" max="12000" step="10" value="300"><em>mm</em></span>
+              </div>
+              <input id="range-l1" type="range" min="50" max="1200" value="300" aria-label="L1 length">
+            </div>
+            <div id="row-len-l2">
+              <div class="field-head">
+                <label for="num-l2" class="field-label"><span class="k">L2</span> · base</label>
+                <span class="unit"><input id="num-l2" type="number" min="100" max="12000" step="10" value="800"><em>mm</em></span>
+              </div>
+              <input id="range-l2" type="range" min="100" max="2000" value="800" aria-label="L2 length">
+            </div>
+            <div id="row-len-l3">
+              <div class="field-head">
+                <label for="num-l3" class="field-label"><span class="k">L3</span> · leg 3</label>
+                <span class="unit"><input id="num-l3" type="number" min="50" max="12000" step="10" value="300"><em>mm</em></span>
+              </div>
+              <input id="range-l3" type="range" min="50" max="1200" value="300" aria-label="L3 length">
+            </div>
+          </div>
+        </details>
+
+        <!-- Side inclination, one per side leg (U: L1 + L3, L: L1, long L: its leg) -->
+        <details id="card-angle" open class="sec">
+          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-angle"/></svg></span>Side inclination</summary>
+          <div class="sec-body">
+            <div id="row-angle-l1" class="field">
+              <div class="field-head">
+                <label for="num-angle-l1" class="field-label"><span class="k">L1</span> side</label>
+                <span class="unit"><input id="num-angle-l1" type="number" min="0" max="165" step="5" value="90" class="sm"><em>°</em></span>
+              </div>
+              <input id="range-angle-l1" type="range" min="0" max="165" step="5" value="90" aria-label="L1 side angle">
+              <div class="seg" role="group" aria-label="L1 angle presets">
+                <button type="button" data-leg="l1" data-angle="0" class="angle-btn seg-btn" aria-pressed="false">0°</button>
+                <button type="button" data-leg="l1" data-angle="30" class="angle-btn seg-btn" aria-pressed="false">30°</button>
+                <button type="button" data-leg="l1" data-angle="45" class="angle-btn seg-btn" aria-pressed="false">45°</button>
+                <button type="button" data-leg="l1" data-angle="60" class="angle-btn seg-btn" aria-pressed="false">60°</button>
+                <button type="button" data-leg="l1" data-angle="90" class="angle-btn seg-btn active" aria-pressed="true">90°</button>
+                <button type="button" data-leg="l1" data-angle="135" class="angle-btn seg-btn" aria-pressed="false">135°</button>
               </div>
             </div>
-            <input id="range-l1" type="range" min="50" max="1200" value="300" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
-          </div>
-
-          <!-- L2 Control -->
-          <div id="row-len-l2" class="space-y-1.5 transition">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-700 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span> Leg 2 Length (L2 / Base)
-              </span>
-              <div class="flex items-center gap-1">
-                <input id="num-l2" type="number" min="100" max="12000" step="10" value="800" class="w-20 px-2 py-0.5 text-right font-bold text-slate-800 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 text-xs mono">
-                <span class="text-slate-500 text-xs">mm</span>
+            <div id="row-angle-l2" class="field">
+              <div class="field-head">
+                <label for="num-angle-l2" class="field-label"><span class="k">L2</span> base slope</label>
+                <span class="unit"><input id="num-angle-l2" type="number" min="-60" max="60" step="5" value="0" class="sm"><em>°</em></span>
+              </div>
+              <input id="range-angle-l2" type="range" min="-60" max="60" step="5" value="0" aria-label="L2 base slope">
+              <div class="seg" role="group" aria-label="L2 slope presets">
+                <button type="button" data-leg="l2" data-angle="-30" class="angle-btn seg-btn" aria-pressed="false">−30°</button>
+                <button type="button" data-leg="l2" data-angle="-15" class="angle-btn seg-btn" aria-pressed="false">−15°</button>
+                <button type="button" data-leg="l2" data-angle="0" class="angle-btn seg-btn active" aria-pressed="true">0°</button>
+                <button type="button" data-leg="l2" data-angle="15" class="angle-btn seg-btn" aria-pressed="false">15°</button>
+                <button type="button" data-leg="l2" data-angle="30" class="angle-btn seg-btn" aria-pressed="false">30°</button>
               </div>
             </div>
-            <input id="range-l2" type="range" min="100" max="2000" value="800" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
-          </div>
-
-          <!-- L3 Control -->
-          <div id="row-len-l3" class="space-y-1.5 transition">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-slate-700 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-blue-500"></span> Leg 3 Length (L3)
-              </span>
-              <div class="flex items-center gap-1">
-                <input id="num-l3" type="number" min="50" max="12000" step="10" value="300" class="w-20 px-2 py-0.5 text-right font-bold text-slate-800 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 text-xs mono">
-                <span class="text-slate-500 text-xs">mm</span>
+            <div id="row-angle-l3" class="field">
+              <div class="field-head">
+                <label for="num-angle-l3" class="field-label"><span class="k">L3</span> side</label>
+                <span class="unit"><input id="num-angle-l3" type="number" min="0" max="165" step="5" value="90" class="sm"><em>°</em></span>
+              </div>
+              <input id="range-angle-l3" type="range" min="0" max="165" step="5" value="90" aria-label="L3 side angle">
+              <div class="seg" role="group" aria-label="L3 angle presets">
+                <button type="button" data-leg="l3" data-angle="0" class="angle-btn seg-btn" aria-pressed="false">0°</button>
+                <button type="button" data-leg="l3" data-angle="30" class="angle-btn seg-btn" aria-pressed="false">30°</button>
+                <button type="button" data-leg="l3" data-angle="45" class="angle-btn seg-btn" aria-pressed="false">45°</button>
+                <button type="button" data-leg="l3" data-angle="60" class="angle-btn seg-btn" aria-pressed="false">60°</button>
+                <button type="button" data-leg="l3" data-angle="90" class="angle-btn seg-btn active" aria-pressed="true">90°</button>
+                <button type="button" data-leg="l3" data-angle="135" class="angle-btn seg-btn" aria-pressed="false">135°</button>
               </div>
             </div>
-            <input id="range-l3" type="range" min="50" max="1200" value="300" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
+            <p class="hint">Side legs: angle from the horizontal run-on of their corner. 90° is vertical, 0° is a flat anchorage; below 90° the leg leans out, above 90° it leans back in. L2: plus raises the right end, minus lowers it.</p>
           </div>
-        </div>
-      </div>
+        </details>
 
-      <!-- Side inclination, one per side leg (U: L1 + L3, L: L1, long L: its leg) -->
-      <div id="card-angle" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-        <h2 class="text-sm font-bold text-slate-900 tracking-tight">📐 Side Inclination</h2>
-        <div id="row-angle-l1" class="space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> L1 side</span>
-            <div class="flex items-center gap-1">
-              <input id="num-angle-l1" type="number" min="0" max="165" step="5" value="90" class="w-16 px-2 py-0.5 text-right font-bold text-slate-800 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 text-xs mono">
-              <span class="text-slate-500 text-xs">°</span>
+        <!-- End hooks on the free ends of open bars -->
+        <details id="card-hooks" open class="sec">
+          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-anchor"/></svg></span>End hooks</summary>
+          <div class="sec-body">
+            <div class="grid-2">
+              <label class="field">
+                <span class="field-label">Hook at both ends</span>
+                <select id="hook-type" class="select">
+                  <option value="0">None</option>
+                  <option value="90">90° hook</option>
+                  <option value="135">135° hook</option>
+                  <option value="180">180° hook</option>
+                </select>
+              </label>
+              <label class="check"><input id="hook-flip" type="checkbox"> Turn the other way</label>
+            </div>
+            <p class="hint">Hooks curl toward the inside of the bar; on a straight bar, upward.</p>
+          </div>
+        </details>
+
+        <!-- Labels -->
+        <details open class="sec">
+          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-typography"/></svg></span>Labels</summary>
+          <div class="sec-body">
+            <div class="field">
+              <div class="field-head">
+                <label for="font-size-slider" class="field-label">Font size</label>
+                <span id="font-size-badge" class="badge">44px</span>
+              </div>
+              <input id="font-size-slider" type="range" min="20" max="72" value="44">
+            </div>
+            <div class="field">
+              <span class="field-label">Text format</span>
+              <div class="seg" role="group" aria-label="Label text format">
+                <button type="button" data-fmt="tag" class="fmt-btn seg-btn active" aria-pressed="true">L1, L2, L3</button>
+                <button type="button" data-fmt="val" class="fmt-btn seg-btn" aria-pressed="false">Values (mm)</button>
+                <button type="button" data-fmt="both" class="fmt-btn seg-btn" aria-pressed="false">L1 = 300</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">Custom names</span>
+              <div class="grid-3">
+                <input id="label-name-l1" type="text" value="L1" maxlength="8" aria-label="Name for L1" class="input center">
+                <input id="label-name-l2" type="text" value="L2" maxlength="8" aria-label="Name for L2" class="input center">
+                <input id="label-name-l3" type="text" value="L3" maxlength="8" aria-label="Name for L3" class="input center">
+              </div>
+            </div>
+            <label class="check"><input id="show-dims" type="checkbox"> Show dimension lines, ticks and arrowheads</label>
+          </div>
+        </details>
+
+        <!-- Colour & stroke -->
+        <details open class="sec">
+          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-palette"/></svg></span>Colour and stroke</summary>
+          <div class="sec-body">
+            <div class="themes" role="group" aria-label="Drawing colour scheme">
+              <button type="button" data-theme="blue" class="theme-btn" aria-pressed="false"><i style="background:#2563eb"></i>Blue</button>
+              <button type="button" data-theme="red" class="theme-btn" aria-pressed="false"><i style="background:#dc2626"></i>Red</button>
+              <button type="button" data-theme="black" class="theme-btn active" aria-pressed="true"><i style="background:#18181b"></i>Mono</button>
+              <button type="button" data-theme="green" class="theme-btn" aria-pressed="false"><i style="background:#059669"></i>Green</button>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <div class="field-head">
+                  <label for="bar-thick-slider" class="field-label">Bar thickness</label>
+                  <span id="bar-thick-badge" class="badge">5px</span>
+                </div>
+                <input id="bar-thick-slider" type="range" min="5" max="20" value="5">
+              </div>
+              <div class="field">
+                <div class="field-head">
+                  <label for="bend-radius-slider" class="field-label">Bend radius</label>
+                  <span id="bend-radius-badge" class="badge">4px</span>
+                </div>
+                <input id="bend-radius-slider" type="range" min="4" max="40" value="4">
+              </div>
             </div>
           </div>
-          <input id="range-angle-l1" type="range" min="0" max="165" step="5" value="90" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
-          <div class="grid grid-cols-6 gap-2">
-            <button data-leg="l1" data-angle="0" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">0°</button>
-            <button data-leg="l1" data-angle="30" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">30°</button>
-            <button data-leg="l1" data-angle="45" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">45°</button>
-            <button data-leg="l1" data-angle="60" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">60°</button>
-            <button data-leg="l1" data-angle="90" class="angle-btn py-1 text-xs font-bold rounded-lg border border-blue-500 bg-blue-50 text-blue-700 hover:bg-slate-100">90°</button>
-            <button data-leg="l1" data-angle="135" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">135°</button>
-          </div>
-        </div>
-        <div id="row-angle-l2" class="space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> L2 base slope</span>
-            <div class="flex items-center gap-1">
-              <input id="num-angle-l2" type="number" min="-60" max="60" step="5" value="0" class="w-16 px-2 py-0.5 text-right font-bold text-slate-800 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 text-xs mono">
-              <span class="text-slate-500 text-xs">°</span>
-            </div>
-          </div>
-          <input id="range-angle-l2" type="range" min="-60" max="60" step="5" value="0" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
-          <div class="grid grid-cols-5 gap-2">
-            <button data-leg="l2" data-angle="-30" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">-30°</button>
-            <button data-leg="l2" data-angle="-15" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">-15°</button>
-            <button data-leg="l2" data-angle="0" class="angle-btn py-1 text-xs font-bold rounded-lg border border-blue-500 bg-blue-50 text-blue-700 hover:bg-slate-100">0°</button>
-            <button data-leg="l2" data-angle="15" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">15°</button>
-            <button data-leg="l2" data-angle="30" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">30°</button>
-          </div>
-        </div>
-        <div id="row-angle-l3" class="space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-700 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> L3 side</span>
-            <div class="flex items-center gap-1">
-              <input id="num-angle-l3" type="number" min="0" max="165" step="5" value="90" class="w-16 px-2 py-0.5 text-right font-bold text-slate-800 border border-slate-300 rounded focus:ring-1 focus:ring-blue-500 text-xs mono">
-              <span class="text-slate-500 text-xs">°</span>
-            </div>
-          </div>
-          <input id="range-angle-l3" type="range" min="0" max="165" step="5" value="90" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
-          <div class="grid grid-cols-6 gap-2">
-            <button data-leg="l3" data-angle="0" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">0°</button>
-            <button data-leg="l3" data-angle="30" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">30°</button>
-            <button data-leg="l3" data-angle="45" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">45°</button>
-            <button data-leg="l3" data-angle="60" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">60°</button>
-            <button data-leg="l3" data-angle="90" class="angle-btn py-1 text-xs font-bold rounded-lg border border-blue-500 bg-blue-50 text-blue-700 hover:bg-slate-100">90°</button>
-            <button data-leg="l3" data-angle="135" class="angle-btn py-1 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">135°</button>
-          </div>
-        </div>
-        <p class="text-[11px] text-slate-500 leading-snug">Side legs (L1, L3): angle from the horizontal run-on of their corner. 90° = vertical, 0° = flat straight anchorage, below 90° the leg leans outward, above 90° it leans back in. L2: base slope from horizontal, + raises the right end, − lowers it. Legs keep their own angle when the base slopes.</p>
-      </div>
-
-      <!-- End hooks on the free ends of open bars -->
-      <div id="card-hooks" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-        <h2 class="text-sm font-bold text-slate-900 tracking-tight mb-3">🪝 End Hooks</h2>
-        <div class="grid grid-cols-2 gap-3 text-xs items-end">
-          <label class="space-y-1">
-            <span class="block font-semibold text-slate-700">Hook at both ends</span>
-            <select id="hook-type" class="w-full px-2 py-1 border border-slate-300 rounded font-semibold text-slate-800">
-              <option value="0">None</option>
-              <option value="90">90° hook</option>
-              <option value="135">135° hook</option>
-              <option value="180">180° hook</option>
-            </select>
-          </label>
-          <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer py-1">
-            <input id="hook-flip" type="checkbox" class="w-4 h-4 accent-blue-600 cursor-pointer">
-            Turn hooks the other way
-          </label>
-        </div>
-        <p class="mt-3 text-[11px] text-slate-500 leading-snug">Hooks curl toward the inside of the bar (a straight bar: upward). Tick to turn both the other way.</p>
-      </div>
-
-      <!-- Typography & Label Customizer -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-        <h2 class="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
-          <span>🔤 Labels & Font Customization</span>
-        </h2>
-
-        <!-- Label Font Size Slider -->
-        <div class="space-y-1">
-          <div class="flex justify-between items-center text-xs">
-            <label for="font-size-slider" class="font-semibold text-slate-700">Label Font Size (Extra Big)</label>
-            <span id="font-size-badge" class="bg-blue-100 text-blue-800 text-[11px] px-2 py-0.5 rounded font-bold">44px</span>
-          </div>
-          <input id="font-size-slider" type="range" min="20" max="72" value="44" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
-        </div>
-
-        <!-- Dimension lines toggle -->
-        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-          <input id="show-dims" type="checkbox" class="w-4 h-4 accent-blue-600 cursor-pointer">
-          Show dimension lines, ticks &amp; arrowheads
-        </label>
-
-        <!-- Label Display Format -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Label Text Format</label>
-          <div class="grid grid-cols-3 gap-2">
-            <button data-fmt="tag" class="fmt-btn active py-1.5 text-xs font-bold rounded-lg border border-slate-300 bg-blue-50 border-blue-500 text-blue-700">L1, L2, L3</button>
-            <button data-fmt="val" class="fmt-btn py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">Values (mm)</button>
-            <button data-fmt="both" class="fmt-btn py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100">L1 = 300</button>
-          </div>
-        </div>
-
-        <!-- Custom Tag Overrides -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Custom Label Names</label>
-          <div class="grid grid-cols-3 gap-2">
-            <input id="label-name-l1" type="text" value="L1" maxlength="8" class="text-center font-bold px-2 py-1 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-blue-500">
-            <input id="label-name-l2" type="text" value="L2" maxlength="8" class="text-center font-bold px-2 py-1 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-blue-500">
-            <input id="label-name-l3" type="text" value="L3" maxlength="8" class="text-center font-bold px-2 py-1 text-xs border border-slate-300 rounded focus:ring-1 focus:ring-blue-500">
-          </div>
-        </div>
-      </div>
-
-      <!-- Styling & Color Palette -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-        <h2 class="text-sm font-bold text-slate-900 tracking-tight flex items-center gap-2">
-          <span>🎨 Color Themes & Bar Thickness</span>
-        </h2>
-
-        <!-- Color Preset Themes -->
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-2">Drawing Color Scheme</label>
-          <div class="grid grid-cols-4 gap-2">
-            <!-- Blue Blueprint (Default) -->
-            <button data-theme="blue" class="theme-btn p-2 border border-slate-200 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1 transition">
-              <span class="w-6 h-6 rounded-full bg-blue-600 flex items-center justify-center text-white text-[10px] font-bold">L</span>
-              <span class="text-[10px] font-semibold text-slate-700">Classic Blue</span>
-            </button>
-            <!-- Red Engineering Style (from user image) -->
-            <button data-theme="red" class="theme-btn p-2 border border-slate-200 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1 transition">
-              <span class="w-6 h-6 rounded-full bg-red-600 flex items-center justify-center text-white text-[10px] font-bold">L</span>
-              <span class="text-[10px] font-semibold text-slate-700">Warning Red</span>
-            </button>
-            <!-- High Contrast Monochrome / Black -->
-            <button data-theme="black" class="theme-btn active p-2 border-2 border-blue-600 rounded-xl bg-blue-50/50 flex flex-col items-center gap-1 transition">
-              <span class="w-6 h-6 rounded-full bg-slate-900 flex items-center justify-center text-white text-[10px] font-bold">L</span>
-              <span class="text-[10px] font-semibold text-slate-700">Monochrome</span>
-            </button>
-            <!-- Emerald Green -->
-            <button data-theme="green" class="theme-btn p-2 border border-slate-200 rounded-xl hover:bg-slate-50 flex flex-col items-center gap-1 transition">
-              <span class="w-6 h-6 rounded-full bg-emerald-600 flex items-center justify-center text-white text-[10px] font-bold">L</span>
-              <span class="text-[10px] font-semibold text-slate-700">Site Green</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- Bar Stroke Width & Fillet Radius -->
-        <div class="grid grid-cols-2 gap-4 pt-1">
-          <div class="space-y-1">
-            <div class="flex justify-between items-center text-xs">
-              <span class="font-medium text-slate-700">Bar Thickness</span>
-              <span id="bar-thick-badge" class="font-bold text-slate-900">5px</span>
-            </div>
-            <input id="bar-thick-slider" type="range" min="5" max="20" value="5" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
-          </div>
-          <div class="space-y-1">
-            <div class="flex justify-between items-center text-xs">
-              <span class="font-medium text-slate-700">Bend Radius</span>
-              <span id="bend-radius-badge" class="font-bold text-slate-900">4px</span>
-            </div>
-            <input id="bend-radius-slider" type="range" min="4" max="40" value="4" class="w-full h-1.5 bg-slate-200 rounded cursor-pointer">
-          </div>
-        </div>
+        </details>
 
       </div>
+    </aside>
+  </main>
 
-    </div>
-  </div>
-
-  <!-- Hidden Notification Toast -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-2xl transition-all duration-300 opacity-0 translate-y-3 pointer-events-none flex items-center gap-2">
-    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+  <!-- Notification toast -->
+  <div id="toast" role="status" aria-live="polite" class="toast opacity-0 translate-y-3">
+    <svg class="ti" aria-hidden="true"><use href="#i-circle-check"/></svg>
     <span id="toast-msg">SVG copied to clipboard!</span>
   </div>
+
+  <script>
+    /* button ripple (MUI style) */
+    document.addEventListener('pointerdown', e => {
+      const b = e.target.closest('.btn'); if (!b) return;
+      const r = b.getBoundingClientRect(), size = Math.hypot(r.width, r.height) * 2, s = document.createElement('span');
+      s.className = 'ripple'; s.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+      b.append(s); s.addEventListener('animationend', () => s.remove());
+    });
+  </script>
 
   <!-- Application Logic -->
   <script>
@@ -713,13 +813,13 @@
       document.getElementById('card-hooks').hidden = !isHookable(s);
       if (isBendable(s)) for (const k of ['l1', 'l3']) document.getElementById(`row-angle-${k}`).hidden = !sideLegs(s).includes(k);
       document.getElementById('card-cont').hidden = !cont;
+      document.getElementById('card-stirrup').hidden = !s.startsWith('stirrup');
+      document.getElementById('card-lx').hidden = !s.startsWith('lx-');
       if (cont) {
         totalLengthVal.textContent = `${Math.min(state.bars, state.spans)} bars · ${state.spans} spans`;
         totalBendsVal.textContent = `2 × 90° end hooks`;
         return;
       }
-      document.getElementById('card-stirrup').hidden = !s.startsWith('stirrup');
-      document.getElementById('card-lx').hidden = !s.startsWith('lx-');
       // Straight bar slider goes to a full 12 m stock bar; bent-shape legs keep the 1200 mm drawing scale
       rangeL1.max = s === 'straight' ? 12000 : 1200;
       rangeL1.value = state.l1;
@@ -1411,8 +1511,7 @@
     // Event Listeners: Shape Selection
     shapeButtons.forEach(btn => {
       btn.addEventListener('click', () => {
-        shapeButtons.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
+        shapeButtons.forEach(b => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
         const was = state.shape;
         state.shape = btn.dataset.shape;
         // the cranked bar starts flat-45°-flat; leaving it puts the square-leg defaults back
@@ -1485,8 +1584,7 @@
       const btns = document.querySelectorAll(`.angle-btn[data-leg="${k}"]`);
       const mark = () => btns.forEach(b => {
         const on = Number(b.dataset.angle) === state[prop];
-        b.classList.toggle('bg-blue-50', on); b.classList.toggle('border-blue-500', on); b.classList.toggle('text-blue-700', on);
-        b.classList.toggle('bg-slate-50', !on); b.classList.toggle('text-slate-600', !on);
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
       });
       syncInput(num, range, prop);   // updates state and redraws
       [num, range].forEach(el => el.addEventListener('input', mark));
@@ -1516,11 +1614,7 @@
     // Label format buttons
     fmtButtons.forEach(btn => {
       btn.addEventListener('click', () => {
-        fmtButtons.forEach(b => {
-          b.classList.remove('active', 'bg-blue-50', 'border-blue-500', 'text-blue-700');
-          b.classList.add('bg-slate-50', 'text-slate-600', 'border-slate-200');
-        });
-        btn.classList.add('active', 'bg-blue-50', 'border-blue-500', 'text-blue-700');
+        fmtButtons.forEach(b => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
         state.format = btn.dataset.fmt;
         renderDiagram();
       });
@@ -1557,12 +1651,7 @@
     // Color theme buttons
     themeButtons.forEach(btn => {
       btn.addEventListener('click', () => {
-        themeButtons.forEach(b => {
-          b.classList.remove('active', 'border-2', 'border-blue-600', 'bg-blue-50/50');
-          b.classList.add('border', 'border-slate-200');
-        });
-        btn.classList.add('active', 'border-2', 'border-blue-600', 'bg-blue-50/50');
-        btn.classList.remove('border-slate-200');
+        themeButtons.forEach(b => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
         state.theme = btn.dataset.theme;
         applyTheme();
         renderDiagram();
@@ -1585,8 +1674,7 @@
     // Aspect ratio selector
     document.querySelectorAll('.ratio-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active', 'bg-slate-200'));
-        btn.classList.add('active', 'bg-slate-200');
+        document.querySelectorAll('.ratio-btn').forEach(b => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
         const ratio = parseFloat(btn.dataset.ratio);
         state.viewWidth = Math.round(500 * ratio);
         state.viewHeight = 500;
