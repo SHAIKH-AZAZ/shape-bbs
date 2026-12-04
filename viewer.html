@@ -24,19 +24,18 @@
     /* The script hides panels with the hidden attribute: never let a display rule win */
     [hidden] { display: none !important; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-    body { background: var(--fill); color: var(--ink); font: 400 1rem/1.6 "Plus Jakarta Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+    body { background: var(--bg); color: var(--ink); font: 400 1rem/1.6 "Plus Jakarta Sans", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
     button, input, select { font: inherit; color: inherit; }
     button { cursor: pointer; background: none; border: 0; padding: 0; }
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
     .ti { width: 20px; height: 20px; flex: none; stroke-width: 1.8; }
-    input[type=range] { accent-color: var(--accent); width: 100%; height: 22px; cursor: pointer; }
+    input[type=range] { accent-color: var(--ink-soft); width: 100%; height: 22px; cursor: pointer; }
 
     /* ---------- top bar ---------- */
     .topbar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 0 24px; background: var(--surface); border-bottom: 1px solid var(--rule); }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand .mark { width: 40px; height: 40px; border-radius: 10px; background: var(--accent-tint); color: var(--accent); display: grid; place-items: center; flex: none; }
     .brand h1 { font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; white-space: nowrap; }
-    .brand p { font-size: .8125rem; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .actions { display: flex; gap: 10px; flex: none; }
 
     /* ---------- buttons: lift + ring on hover, ripple on click ---------- */
@@ -57,51 +56,48 @@
     @media (prefers-reduced-motion: reduce) { .btn:hover { transform: none; } .ripple { display: none; } }
 
     /* ---------- app shell: library | drawing | settings ---------- */
-    .app { display: grid; gap: 16px; padding: 16px; grid-template-columns: minmax(0, 1fr); }
-    .pane { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; box-shadow: var(--shadow); min-width: 0; }
-    .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 10px 18px; border-bottom: 1px solid var(--rule); }
-    .pane-title { display: flex; align-items: center; gap: 10px; font-size: 1.0625rem; font-weight: 700; letter-spacing: -.01em; min-width: 0; }
-    .pane-title .n { color: var(--accent); font-weight: 700; }
+    .app { display: grid; gap: 0; padding: 0; grid-template-columns: minmax(0, 1fr); }
+    .pane { background: var(--surface); min-width: 0; }
+    .pane + .pane { border-top: 1px solid var(--rule); }
+    .pane-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 18px; border-bottom: 1px solid var(--rule); }
+    .pane-title { display: flex; align-items: center; gap: 10px; font-size: .9375rem; font-weight: 700; letter-spacing: -.01em; min-width: 0; }
     @media (min-width: 1024px) {
-      .app { grid-template-columns: 304px minmax(0, 1fr) 384px; height: calc(100dvh - var(--header-h)); }
+      .app { grid-template-columns: 328px minmax(0, 1fr) 360px; height: calc(100dvh - var(--header-h)); }
       .pane { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
       .pane-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+      .pane + .pane { border-top: 0; border-left: 1px solid var(--rule); }
     }
     @media (max-width: 1023px) {
       .topbar { height: auto; flex-wrap: wrap; padding: 12px 16px; }
-      .brand p { display: none; }
     }
     @media (max-width: 560px) {
       .actions { width: 100%; } .actions .btn { flex: 1; padding: 0 10px; font-size: .875rem; }
       .btn .lbl-long { display: none; }
       .pane-head { flex-wrap: wrap; }
       .pane .stage { min-height: 220px; margin: 10px; padding: 32px 10px; }
-      .pane .stage .title-block { display: none; }
     }
 
     /* ---------- shape library ---------- */
-    .lib { padding: 14px 18px 18px; }
+    .lib { padding: 14px 14px 18px; }
     .lib-group + .lib-group { margin-top: 18px; }
     .lib-group h3 { font-size: .8125rem; font-weight: 600; color: var(--ink-soft); margin-bottom: 8px; }
     .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; }
     .shape-card {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      min-height: 72px; padding: 8px 4px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface);
+      min-height: 72px; padding: 8px 2px; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface);
       color: var(--ink); text-align: center; transition: transform .2s, border-color .2s, box-shadow .2s, color .2s;
     }
     .shape-card svg { width: 44px; height: 30px; color: var(--ink); }
     .shape-card span { font-size: .75rem; font-weight: 600; line-height: 1.2; color: var(--ink-soft); }
-    .shape-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint), var(--shadow); }
+    .shape-card:hover { border-color: var(--steel); background: var(--fill); }
     .shape-card.active { border-color: var(--accent); background: var(--accent-tint); box-shadow: 0 0 0 1px var(--accent); }
     .shape-card.active svg { color: var(--accent-ink); }
     .shape-card.active span { color: var(--accent-ink); }
 
     /* ---------- drawing ---------- */
     .shape-name { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--rule); font-size: .8125rem; font-weight: 600; color: var(--accent); white-space: nowrap; flex: none; }
-    .pill .ti { width: 16px; height: 16px; }
     .stage {
-      position: relative; flex: 1; min-height: 360px; margin: 16px; padding: 28px; display: flex; align-items: center; justify-content: center;
+      position: relative; flex: 1; min-height: 360px; margin: 16px; padding: 24px; display: flex; align-items: center; justify-content: center;
       border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background-color: var(--fill);
       background-image:
         linear-gradient(color-mix(in srgb, var(--steel) 22%, transparent) 1px, transparent 1px),
@@ -111,39 +107,26 @@
       background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
       background-position: -1px -1px;
     }
-    /* blueprint axis bubbles + title block, faint, behind the sheet */
-    .stage .axis { position: absolute; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--steel); color: var(--steel); font-size: .6875rem; font-weight: 600; display: grid; place-items: center; opacity: .55; background: var(--fill); pointer-events: none; }
-    .stage .title-block { position: absolute; right: 12px; bottom: 12px; display: grid; grid-template-columns: auto auto; border: 1px solid color-mix(in srgb, var(--steel) 55%, transparent); font-size: .6875rem; color: var(--steel); background: var(--fill); pointer-events: none; }
-    .stage .title-block span { padding: 2px 8px; border-left: 1px solid color-mix(in srgb, var(--steel) 55%, transparent); }
-    .stage .title-block span:first-child { border-left: 0; font-weight: 600; }
     #rebar-svg { position: relative; width: 100%; height: 100%; max-height: 100%; user-select: none; filter: drop-shadow(0 1px 2px rgba(42,53,71,.08)) drop-shadow(0 8px 24px rgba(42,53,71,.08)); }
     .statusbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border-top: 1px solid var(--rule); }
     .stats { display: flex; flex-wrap: wrap; gap: 24px; }
     .stat { display: grid; font-size: .75rem; color: var(--ink-soft); line-height: 1.3; }
     .stat strong { font-size: 1rem; font-weight: 700; color: var(--ink); }
-    .stat .val { color: var(--dim); }
     .swatches { display: flex; gap: 14px; font-size: .8125rem; font-weight: 600; color: var(--ink-soft); }
     .swatches label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
-    .swatches input { width: 30px; height: 30px; padding: 2px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); cursor: pointer; }
+    .swatches input { width: 28px; height: 28px; padding: 2px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); cursor: pointer; }
 
     /* ---------- settings ---------- */
     .sec { border-bottom: 1px solid var(--rule); }
     .sec:last-child { border-bottom: 0; }
-    .sec > summary { display: flex; align-items: center; gap: 10px; padding: 14px 18px; cursor: pointer; list-style: none; font-weight: 700; font-size: .9375rem; user-select: none; }
-    .sec > summary::-webkit-details-marker { display: none; }
-    .sec > summary .ico { width: 32px; height: 32px; border-radius: 8px; background: var(--accent-tint); color: var(--accent); display: grid; place-items: center; flex: none; }
-    .sec > summary .ico .ti { width: 19px; height: 19px; }
-    .sec > summary .tag { font-size: .8125rem; font-weight: 500; color: var(--ink-soft); }
-    .sec > summary::after { content: ''; margin-left: auto; width: 7px; height: 7px; border-right: 2px solid var(--steel); border-bottom: 2px solid var(--steel); transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s; }
-    .sec:not([open]) > summary::after { transform: rotate(-45deg); }
-    .sec > summary:hover { background: var(--fill); }
-    .sec-body { padding: 2px 18px 18px; display: grid; gap: 16px; }
-    .sec-shape { background: linear-gradient(var(--accent-tint), var(--surface) 70%); }
+    .sec h3 { padding: 16px 18px 10px; font-size: .875rem; font-weight: 700; color: var(--ink); }
+    .sec-body { padding: 0 18px 18px; display: grid; gap: 16px; }
+    
 
     .field { display: grid; gap: 6px; }
     .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .field-label { font-size: .875rem; font-weight: 600; color: var(--ink); }
-    .field-label .k { color: var(--dim); font-weight: 700; }
+    .field-label .k { font-weight: 700; }
     .unit { display: inline-flex; align-items: center; height: 36px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); overflow: hidden; transition: border-color .2s, box-shadow .2s; }
     .unit:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-tint); }
     .unit input { width: 72px; height: 100%; border: 0; padding: 0 8px; text-align: right; font-weight: 700; background: none; outline: none; }
@@ -159,7 +142,7 @@
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .check { display: flex; align-items: center; gap: 10px; min-height: 40px; font-size: .875rem; font-weight: 600; cursor: pointer; }
     .check input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; flex: none; }
-    .badge { font-size: .8125rem; font-weight: 700; padding: 1px 10px; border-radius: 999px; background: var(--accent-tint); color: var(--accent-ink); }
+    .badge { font-size: .8125rem; font-weight: 600; color: var(--ink-soft); }
 
     /* segmented buttons: angle presets, label format, ratio */
     .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
@@ -169,11 +152,54 @@
     .seg.tight .seg-btn { height: 32px; padding: 0 12px; }
 
     /* drawing colour presets */
-    .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-    .theme-btn { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px; border: 1px solid var(--rule); border-radius: 10px; font-size: .8125rem; font-weight: 600; color: var(--ink-soft); transition: transform .2s, border-color .2s, box-shadow .2s; }
-    .theme-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .theme-btn.active { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-ink); }
-    .theme-btn i { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.6); }
+    .themes { display: flex; gap: 10px; }
+    .theme-btn { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 1px var(--rule); transition: box-shadow .2s; }
+    .theme-btn:hover { box-shadow: 0 0 0 2px var(--steel); }
+    .theme-btn.active { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
+    .theme-btn i { width: 22px; height: 22px; border-radius: 50%; }
+
+    /* custom shape card */
+    .new-tile { border-style: dashed; }
+    .new-tile .ti { width: 24px; height: 24px; color: var(--ink-soft); margin-bottom: 2px; }
+    .free-head { display: flex; gap: 8px; }
+    .btn-mini { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); font-size: .8125rem; font-weight: 600; color: var(--ink); white-space: nowrap; cursor: pointer; transition: border-color .2s, color .2s; }
+    .btn-mini .ti { width: 16px; height: 16px; }
+    .btn-mini:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-mini.danger { border-color: var(--bad); color: var(--bad); }
+    .btn-mini.danger:hover { background: var(--bad-tint); }
+    #free-add { justify-self: start; }
+    .confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 8px; background: var(--bad-tint); font-size: .875rem; }
+    .confirm span { flex: 1; }
+    .seg.mini { gap: 4px; }
+    .seg.mini .seg-btn { height: 30px; min-width: 34px; padding: 0 6px; display: grid; place-items: center; }
+    .seg.mini .seg-btn .ti { width: 16px; height: 16px; }
+    .free-cols { display: flex; justify-content: space-between; padding: 0 2px 6px; font-size: .75rem; font-weight: 600; color: var(--ink-soft); }
+    .free-rows { border-top: 1px solid var(--rule); }
+    .free-row { display: grid; gap: 8px; padding: 10px 8px; margin: 0 -8px; border-bottom: 1px solid var(--rule); box-shadow: inset 3px 0 0 transparent; transition: background-color .15s, box-shadow .15s; }
+    .free-row.sel { background: var(--fill); box-shadow: inset 3px 0 0 var(--accent); }
+    .free-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .free-line .grow { flex: 1; }
+    .free-line { gap: 6px; }
+    .free-line .unit input { width: 60px; padding: 0 6px; }
+    .free-line .unit input.sm { width: 46px; }
+    .free-line .unit input { -moz-appearance: textfield; appearance: textfield; }
+    .free-line .unit input::-webkit-inner-spin-button, .free-line .unit input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    .free-line .unit em { padding: 0 6px; }
+    .free-line .seg.mini .seg-btn { min-width: 30px; }
+    .free-name { width: 58px; height: 36px; padding: 0 8px; font-weight: 700; }
+    .free-line.sub { gap: 6px; }
+    .nowrap { white-space: nowrap; }
+    .free-name.auto { color: var(--ink-soft); }
+    .free-name::placeholder { font-weight: 500; color: var(--steel); }
+    .select.sm { height: 32px; width: auto; padding: 0 6px; font-size: .8125rem; }
+    .icon-btn { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px; color: var(--ink-soft); flex: none; }
+    .icon-btn .ti { width: 16px; height: 16px; }
+    .icon-btn:hover { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rule); }
+    .icon-btn:disabled { opacity: .3; pointer-events: none; }
+    .link-btn { font-size: .8125rem; font-weight: 600; color: var(--accent-ink); text-decoration: underline; text-underline-offset: 2px; }
+    .note { padding: 8px 12px; border-radius: 8px; background: var(--fill); font-size: .8125rem; line-height: 1.5; color: var(--ink); }
+    .note.bad { background: var(--bad-tint); color: var(--bad); font-weight: 600; }
+    .free-io { display: flex; flex-wrap: wrap; gap: 8px; }
 
     /* toast (the script toggles opacity-0 / translate-y-3) */
     .toast { position: fixed; right: 24px; bottom: 24px; z-index: 50; display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px; background: var(--surface); border: 1px solid var(--accent); box-shadow: 0 0 0 3px var(--accent-tint), var(--shadow); font-size: .9375rem; font-weight: 600; pointer-events: none; transition: opacity .3s, transform .3s; }
@@ -197,6 +223,15 @@
     <symbol id="i-typography" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l3 0" /><path d="M14 20l7 0" /><path d="M6.9 15l6.9 0" /><path d="M10.2 6.3l5.8 13.7" /><path d="M5 20l6 -16l2 0l7 16" /></symbol>
     <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25" /><path d="M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /><path d="M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
     <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /><path d="M9 12l2 2l4 -4" /></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M18 11l-6 -6" /><path d="M6 11l6 -6" /></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M18 13l-6 6" /><path d="M6 13l6 6" /></symbol>
+    <symbol id="i-row-insert-bottom" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6v4a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-4a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1z" /><path d="M12 15l0 4" /><path d="M14 17l-4 0" /></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l16 0" /><path d="M10 11l0 6" /><path d="M14 11l0 6" /><path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" /><path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" /></symbol>
+    <symbol id="i-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19.95 11a8 8 0 1 0 -.5 4m.5 5v-5h-5" /></symbol>
+    <symbol id="i-rotate-clockwise" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.05 11a8 8 0 1 1 .5 4m-.5 5v-5h5" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5l0 14" /><path d="M5 12l14 0" /></symbol>
+    <symbol id="i-file-export" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M11.5 21h-4.5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v5m-5 6h7m-3 -3l3 3l-3 3" /></symbol>
+    <symbol id="i-file-import" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3" /></symbol>
   </svg>
 
   <!-- Top bar: brand + export -->
@@ -207,7 +242,6 @@
       </span>
       <div style="min-width:0">
         <h1>Rebar shape diagrams</h1>
-        <p>Draw a bending-schedule shape, label its legs, export the picture for Admin → Shapes.</p>
       </div>
     </div>
     <div class="actions">
@@ -222,7 +256,7 @@
     <!-- 1 · Shape library -->
     <nav class="pane" aria-labelledby="lib-title">
       <div class="pane-head">
-        <h2 id="lib-title" class="pane-title"><span class="n">1</span> Pick a shape</h2>
+        <h2 id="lib-title" class="pane-title">Shapes</h2>
       </div>
       <div id="shape-selector" class="pane-scroll lib">
         <div class="lib-group">
@@ -232,37 +266,37 @@
               <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
               <path d="M 12 10 L 12 28 A 4 4 0 0 0 16 32 L 44 32 A 4 4 0 0 0 48 28 L 48 10" stroke-linecap="round"/>
               </svg>
-              <span>U-Up</span>
+              <span>U‑Up</span>
             </button>
             <button type="button" data-shape="u-down" class="shape-card" aria-pressed="false" title="U-Shape Down (Inverted)">
               <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
               <path d="M 12 30 L 12 12 A 4 4 0 0 1 16 8 L 44 8 A 4 4 0 0 1 48 12 L 48 30" stroke-linecap="round"/>
               </svg>
-              <span>U-Down</span>
+              <span>U‑Down</span>
             </button>
             <button type="button" data-shape="l-up-left" class="shape-card" aria-pressed="false" title="L-Shape Up-Left (90°)">
               <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
               <path d="M 14 8 L 14 28 A 4 4 0 0 0 18 32 L 50 32" stroke-linecap="round"/>
               </svg>
-              <span>L Up-Left</span>
+              <span>L Up‑Left</span>
             </button>
             <button type="button" data-shape="l-down-left" class="shape-card" aria-pressed="false" title="L-Shape Down-Left (90°)">
               <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
               <path d="M 14 32 L 14 12 A 4 4 0 0 1 18 8 L 50 8" stroke-linecap="round"/>
               </svg>
-              <span>L Down-Left</span>
+              <span>L Down‑Left</span>
             </button>
             <button type="button" data-shape="l-up-right" class="shape-card" aria-pressed="false" title="L-Shape Up-Right (90°)">
               <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
               <path d="M 10 32 L 42 32 A 4 4 0 0 0 46 28 L 46 8" stroke-linecap="round"/>
               </svg>
-              <span>L Up-Right</span>
+              <span>L Up‑Right</span>
             </button>
             <button type="button" data-shape="l-down-right" class="shape-card" aria-pressed="false" title="L-Shape Down-Right (90°)">
               <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
               <path d="M 10 8 L 42 8 A 4 4 0 0 1 46 12 L 46 32" stroke-linecap="round"/>
               </svg>
-              <span>L Down-Right</span>
+              <span>L Down‑Right</span>
             </button>
             <button type="button" data-shape="straight" class="shape-card" aria-pressed="false" title="Straight Bar (No Bends)">
               <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
@@ -281,19 +315,19 @@
               <path d="M 6 16 L 54 16" stroke-linecap="round"/>
               <path d="M 9 27 h 7 M 44 27 h 7" stroke-width="2" stroke-linecap="round"/>
               </svg>
-              <span>Straight L1·L2·L3</span>
+              <span>Straight<br>L1·L2·L3</span>
             </button>
             <button type="button" data-shape="lx-right" class="shape-card" aria-pressed="false" title="Long L, Leg Right (L1 · L2 · L3)">
               <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
               <path d="M 6 12 H 50 V 32" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-              <span>Long L-Right</span>
+              <span>Long L‑Right</span>
             </button>
             <button type="button" data-shape="lx-left" class="shape-card" aria-pressed="false" title="Long L, Leg Left (L1 · L2 · L3)">
               <svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3">
               <path d="M 10 32 V 12 H 54" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
-              <span>Long L-Left</span>
+              <span>Long L‑Left</span>
             </button>
           </div>
         </div>
@@ -373,14 +407,23 @@
             </button>
           </div>
         </div>
+        <div class="lib-group">
+          <h3>Custom</h3>
+          <!-- Saved custom shapes are added after the New tile at runtime (data-custom, never data-shape) -->
+          <div id="custom-tiles" class="lib-grid">
+            <button type="button" data-shape="free" class="shape-card new-tile" aria-pressed="false" title="Draw a new shape from straight legs">
+              <svg class="ti" aria-hidden="true"><use href="#i-plus"/></svg>
+              <span>New shape</span>
+            </button>
+          </div>
+        </div>
       </div>
     </nav>
 
     <!-- 2 · Live drawing -->
     <section class="pane" aria-labelledby="active-shape-name">
       <div class="pane-head">
-        <h2 class="pane-title"><span class="n">2</span> <span id="active-shape-name" class="shape-name">U-Shape Up (Standard)</span>
-          <span class="pill"><svg class="ti" aria-hidden="true"><use href="#i-eye"/></svg>Live</span></h2>
+        <h2 class="pane-title"><span id="active-shape-name" class="shape-name">U-Shape Up (Standard)</span></h2>
         <div class="seg tight" role="group" aria-label="Aspect ratio">
           <button type="button" data-ratio="2" class="ratio-btn seg-btn active" aria-pressed="true">2:1</button>
           <button type="button" data-ratio="1.77" class="ratio-btn seg-btn" aria-pressed="false">16:9</button>
@@ -389,12 +432,6 @@
       </div>
 
       <div class="stage">
-        <span class="axis" style="left:12px;top:12px">A</span>
-        <span class="axis" style="left:50%;top:12px;transform:translateX(-50%)">B</span>
-        <span class="axis" style="right:12px;top:12px">C</span>
-        <span class="axis" style="left:12px;top:50%;transform:translateY(-50%)">1</span>
-        <span class="axis" style="left:12px;bottom:12px">2</span>
-        <div class="title-block" aria-hidden="true"><span>BBS</span><span>Shape sheet · not to scale</span></div>
         <svg id="rebar-svg" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Rebar shape drawing">
           <!-- Dynamically populated via JavaScript -->
         </svg>
@@ -402,14 +439,9 @@
 
       <div class="statusbar">
         <div class="stats">
-          <span class="stat">Total cut length <strong id="total-length-val" class="val">1400 mm</strong></span>
+          <span class="stat"><span id="total-length-label">Total cut length</span> <strong id="total-length-val">1400 mm</strong></span>
           <span class="stat">Bends <strong id="total-bends-val">2 × 90°</strong></span>
-        </div>
-        <!-- Custom colors (a preset theme resets these) -->
-        <div class="swatches">
-          <label>Bar <input id="color-bar" type="color"></label>
-          <label>Label <input id="color-text" type="color"></label>
-          <label>Lines <input id="color-dim" type="color"></label>
+          <span id="stat-sides" class="stat" hidden>Sides <strong id="total-sides-val">3</strong></span>
         </div>
       </div>
     </section>
@@ -417,13 +449,13 @@
     <!-- 3 · Settings -->
     <aside class="pane" aria-labelledby="insp-title">
       <div class="pane-head">
-        <h2 id="insp-title" class="pane-title"><span class="n">3</span> Adjust</h2>
+        <h2 id="insp-title" class="pane-title">Settings</h2>
       </div>
       <div class="pane-scroll">
 
         <!-- Continuous beam layout (only for the Cont. Top / Cont. Bottom shapes) -->
-        <details id="card-cont" hidden open class="sec sec-shape">
-          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-layout-columns"/></svg></span>Continuous beam <span class="tag">spans, bars, ID</span></summary>
+        <section id="card-cont" hidden class="sec">
+          <h3>Continuous beam</h3>
           <div class="sec-body">
             <div class="grid-3">
               <label class="field">
@@ -441,11 +473,11 @@
             </div>
             <p class="hint">Top bars lap at mid-span, bottom bars lap at the column face. Laps spread evenly over the spans; bars are capped at the span count.</p>
           </div>
-        </details>
+        </section>
 
         <!-- Long L options (only for Long L-Right / Long L-Left) -->
-        <details id="card-lx" hidden open class="sec sec-shape">
-          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-adjustments-horizontal"/></svg></span>Long L</summary>
+        <section id="card-lx" hidden class="sec">
+          <h3>Long L</h3>
           <div class="sec-body">
             <label class="field">
               <span class="field-label">Name on the vertical leg</span>
@@ -457,11 +489,11 @@
             <label class="check"><input id="lx-flip" type="checkbox"> Flip: leg points up, L2 label below</label>
             <p class="hint">The leg's height comes from that name's length (L3 or L1). The name under the free end is a label only.</p>
           </div>
-        </details>
+        </section>
 
         <!-- Stirrup options (only for the Stirrup shapes) -->
-        <details id="card-stirrup" hidden open class="sec sec-shape">
-          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-frame"/></svg></span>Stirrup</summary>
+        <section id="card-stirrup" hidden class="sec">
+          <h3>Stirrup</h3>
           <div class="sec-body">
             <div class="grid-2">
               <label class="field">
@@ -481,11 +513,51 @@
             </div>
             <p class="hint">L1 = hook length (L1 and L6) · L2 = width (top L2, bottom L4) · L3 = height (right L3, left L5).</p>
           </div>
-        </details>
+        </section>
+
+        <!-- Custom shape: one row per straight leg, any number of legs (FREESTYLE-IMPLEMENTATION.md §5) -->
+        <section id="card-free" hidden class="sec">
+          <h3>Custom shape</h3>
+          <div class="sec-body">
+            <div class="free-head">
+              <input id="free-title" type="text" maxlength="40" class="input" aria-label="Shape name">
+              <button id="free-dup" type="button" class="btn-mini">Duplicate</button>
+              <button id="free-del" type="button" class="btn-mini">Delete</button>
+            </div>
+            <div id="free-del-confirm" class="confirm" hidden>
+              <span>Delete <strong id="free-del-name"></strong>?</span>
+              <button id="free-del-yes" type="button" class="btn-mini danger">Delete</button>
+              <button id="free-del-no" type="button" class="btn-mini">Cancel</button>
+            </div>
+            <div class="field-head">
+              <span class="field-label">First leg points</span>
+              <div id="free-start" class="seg mini" role="group" aria-label="Direction of the first leg">
+                <button type="button" data-dir="0" class="seg-btn" aria-label="Right" title="Right">→</button>
+                <button type="button" data-dir="90" class="seg-btn" aria-label="Up" title="Up">↑</button>
+                <button type="button" data-dir="180" class="seg-btn" aria-label="Left" title="Left">←</button>
+                <button type="button" data-dir="270" class="seg-btn" aria-label="Down" title="Down">↓</button>
+              </div>
+            </div>
+            <label class="check"><input id="free-closed" type="checkbox"> Close the shape (ring or tie)</label>
+            <div>
+              <div class="free-cols" aria-hidden="true"><span>Leg</span><span>Length</span></div>
+              <div id="free-rows" class="free-rows"></div>
+            </div>
+            <button id="free-add" type="button" class="btn-mini"><svg class="ti" aria-hidden="true"><use href="#i-plus"/></svg>Add leg</button>
+            <p id="free-closing" class="hint" hidden></p>
+            <p id="free-msg" class="note bad" role="alert" hidden></p>
+            <p id="free-overlap" class="note" hidden></p>
+            <div class="free-io">
+              <button id="free-export" type="button" class="btn-mini"><svg class="ti" aria-hidden="true"><use href="#i-file-export"/></svg>Export JSON</button>
+              <label class="btn-mini"><svg class="ti" aria-hidden="true"><use href="#i-file-import"/></svg>Import JSON / SVG<input id="free-import" type="file" accept=".json,.svg,application/json,image/svg+xml" hidden></label>
+            </div>
+            <p class="hint">Bends are deflections: 0° goes straight on, 90° is square. Saved in this browser only, so Export JSON to keep a copy.</p>
+          </div>
+        </section>
 
         <!-- Leg lengths -->
-        <details id="card-legs" open class="sec">
-          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-ruler-measure"/></svg></span>Leg lengths</summary>
+        <section id="card-legs" class="sec">
+          <h3>Leg lengths</h3>
           <div class="sec-body">
             <div id="row-len-l1">
               <div class="field-head">
@@ -509,11 +581,11 @@
               <input id="range-l3" type="range" min="50" max="1200" value="300" aria-label="L3 length">
             </div>
           </div>
-        </details>
+        </section>
 
         <!-- Side inclination, one per side leg (U: L1 + L3, L: L1, long L: its leg) -->
-        <details id="card-angle" open class="sec">
-          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-angle"/></svg></span>Side inclination</summary>
+        <section id="card-angle" class="sec">
+          <h3>Side inclination</h3>
           <div class="sec-body">
             <div id="row-angle-l1" class="field">
               <div class="field-head">
@@ -561,11 +633,11 @@
             </div>
             <p class="hint">Side legs: angle from the horizontal run-on of their corner. 90° is vertical, 0° is a flat anchorage; below 90° the leg leans out, above 90° it leans back in. L2: plus raises the right end, minus lowers it.</p>
           </div>
-        </details>
+        </section>
 
         <!-- End hooks on the free ends of open bars -->
-        <details id="card-hooks" open class="sec">
-          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-anchor"/></svg></span>End hooks</summary>
+        <section id="card-hooks" class="sec">
+          <h3>End hooks</h3>
           <div class="sec-body">
             <div class="grid-2">
               <label class="field">
@@ -577,15 +649,15 @@
                   <option value="180">180° hook</option>
                 </select>
               </label>
-              <label class="check"><input id="hook-flip" type="checkbox"> Turn the other way</label>
+              <label class="check"><input id="hook-flip" type="checkbox"> Flip</label>
             </div>
             <p class="hint">Hooks curl toward the inside of the bar; on a straight bar, upward.</p>
           </div>
-        </details>
+        </section>
 
         <!-- Labels -->
-        <details open class="sec">
-          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-typography"/></svg></span>Labels</summary>
+        <section class="sec">
+          <h3>Labels</h3>
           <div class="sec-body">
             <div class="field">
               <div class="field-head">
@@ -602,7 +674,7 @@
                 <button type="button" data-fmt="both" class="fmt-btn seg-btn" aria-pressed="false">L1 = 300</button>
               </div>
             </div>
-            <div class="field">
+            <div id="field-names" class="field">
               <span class="field-label">Custom names</span>
               <div class="grid-3">
                 <input id="label-name-l1" type="text" value="L1" maxlength="8" aria-label="Name for L1" class="input center">
@@ -612,17 +684,28 @@
             </div>
             <label class="check"><input id="show-dims" type="checkbox"> Show dimension lines, ticks and arrowheads</label>
           </div>
-        </details>
+        </section>
 
         <!-- Colour & stroke -->
-        <details open class="sec">
-          <summary><span class="ico"><svg class="ti" aria-hidden="true"><use href="#i-palette"/></svg></span>Colour and stroke</summary>
+        <section class="sec">
+          <h3>Drawing colour and stroke</h3>
           <div class="sec-body">
-            <div class="themes" role="group" aria-label="Drawing colour scheme">
-              <button type="button" data-theme="blue" class="theme-btn" aria-pressed="false"><i style="background:#2563eb"></i>Blue</button>
-              <button type="button" data-theme="red" class="theme-btn" aria-pressed="false"><i style="background:#dc2626"></i>Red</button>
-              <button type="button" data-theme="black" class="theme-btn active" aria-pressed="true"><i style="background:#18181b"></i>Mono</button>
-              <button type="button" data-theme="green" class="theme-btn" aria-pressed="false"><i style="background:#059669"></i>Green</button>
+            <div class="field-head">
+              <span class="field-label">Preset</span>
+              <div class="themes" role="group" aria-label="Drawing colour preset">
+                <button type="button" data-theme="black" class="theme-btn active" aria-pressed="true" title="Mono" aria-label="Mono"><i style="background:#18181b"></i></button>
+                <button type="button" data-theme="blue" class="theme-btn" aria-pressed="false" title="Blue" aria-label="Blue"><i style="background:#2563eb"></i></button>
+                <button type="button" data-theme="red" class="theme-btn" aria-pressed="false" title="Red" aria-label="Red"><i style="background:#dc2626"></i></button>
+                <button type="button" data-theme="green" class="theme-btn" aria-pressed="false" title="Green" aria-label="Green"><i style="background:#059669"></i></button>
+              </div>
+            </div>
+            <div class="field-head">
+              <span class="field-label">Custom</span>
+              <div class="swatches">
+                <label>Bar <input id="color-bar" type="color"></label>
+                <label>Label <input id="color-text" type="color"></label>
+                <label>Lines <input id="color-dim" type="color"></label>
+              </div>
             </div>
             <div class="grid-2">
               <div class="field">
@@ -641,7 +724,7 @@
               </div>
             </div>
           </div>
-        </details>
+        </section>
 
       </div>
     </aside>
@@ -665,6 +748,155 @@
 
   <!-- Application Logic -->
   <script>
+    /* freestyle-geom:start */
+    // Custom ("free") shape geometry. Pure functions: no DOM, no `state`. freestyle.check.mjs runs this block in Node.
+    // A shape is a list of straight legs. Leg i ≥ 1 starts with a deflection `bend` (0 = straight on, 90 = square)
+    // turning `left` (counter-clockwise on screen) or `right`; leg 0 points along `startDir` (0 → right, 90 ↑).
+    const FREE_LEN_MIN = 10, FREE_LEN_MAX = 12000, FREE_BEND_MAX = 175;
+    const FREE_SIDES = ['auto', 'left', 'right'];
+
+    // Name shown on leg i (i === segments.length is the closing leg): null → auto "L{i+1}", '' → no label
+    function freeLabel(shape, i) {
+      const n = i < shape.segments.length ? shape.segments[i].name : shape.closeName;
+      return n === null || n === undefined ? `L${i + 1}` : n;
+    }
+
+    // Angle into (-180, 180]
+    const normDeg = a => { const r = ((a % 360) + 360) % 360; return r > 180 ? r - 360 : r; };
+    // Kill float dust so a typed 90° gives exact coordinates (cos 90° is 6e-17, not 0)
+    const tidy = v => (Math.abs(v - Math.round(v)) < 1e-9 ? Math.round(v) + 0 : v);   // + 0 turns -0 into 0
+
+    // True geometry in mm, y up. pts[i] → pts[i+1] is leg i; heads[i] is its heading in degrees.
+    function segmentsToMm(shape) {
+      let h = shape.startDir, x = 0, y = 0;
+      const pts = [[0, 0]], heads = [];
+      shape.segments.forEach((s, i) => {
+        if (i > 0) h += s.turn === 'right' ? -s.bend : s.bend;
+        const t = h * Math.PI / 180;
+        x = tidy(x + s.len * Math.cos(t)); y = tidy(y + s.len * Math.sin(t));
+        pts.push([x, y]); heads.push(h);
+      });
+      return { pts, heads };
+    }
+
+    // Closing leg of a closed shape, in mm: from the last point back to the first.
+    // null when the legs already meet (gap under 1 mm). bend/turn: the corner into it;
+    // startBend/startTurn: the corner from it back into leg 1.
+    function closingLeg(shape) {
+      const { pts, heads } = segmentsToMm(shape);
+      const E = pts[pts.length - 1], len = Math.hypot(E[0], E[1]);
+      if (len < 1) return null;
+      const h = Math.atan2(-E[1], -E[0]) * 180 / Math.PI;
+      const into = normDeg(h - heads[heads.length - 1]), back = normDeg(heads[0] - h);
+      return {
+        len, heading: h,
+        bend: Math.abs(into), turn: into < 0 ? 'right' : 'left',
+        startBend: Math.abs(back), startTurn: back < 0 ? 'right' : 'left',
+      };
+    }
+
+    // Every corner's deflection in degrees, in order along the bar (closed: + the two closing corners)
+    function freeBends(shape) {
+      const b = shape.segments.slice(1).map(s => s.bend);
+      if (shape.closed) {
+        const c = closingLeg(shape);
+        const { heads } = segmentsToMm(shape);
+        if (c) b.push(c.bend, c.startBend);
+        else b.push(Math.abs(normDeg(heads[0] - heads[heads.length - 1])));   // legs already meet: one corner
+      }
+      return b.map(d => Math.round(d * 10) / 10);
+    }
+
+    // Schematic screen points (y down): every angle exact, each leg clamp(len·k, minPx, maxPx) px with the
+    // longest leg at maxPx — so a 75 mm leg beside a 6 m one still shows. k (px per mm) is returned for dragging.
+    function schematicPx(shape, minPx, maxPx = 420) {
+      const { heads } = segmentsToMm(shape);
+      const k = maxPx / Math.max(...shape.segments.map(s => s.len));
+      const lo = Math.min(minPx, maxPx);
+      let x = 0, y = 0;
+      const pts = [[0, 0]];
+      shape.segments.forEach((s, i) => {
+        const L = Math.min(maxPx, Math.max(lo, s.len * k)), t = heads[i] * Math.PI / 180;
+        x = tidy(x + L * Math.cos(t)); y = tidy(y - L * Math.sin(t));
+        pts.push([x, y]);
+      });
+      return { pts, k };
+    }
+
+    // Which side of leg P→Q a label goes: returns the unit normal. 'left'/'right' are relative to the
+    // direction of travel. 'auto': the side with fewer other legs nearby, then the side away from `centre`.
+    function labelNormal(P, Q, side, others, centre, clearance) {
+      const len = Math.hypot(Q[0] - P[0], Q[1] - P[1]) || 1;
+      const d = [(Q[0] - P[0]) / len, (Q[1] - P[1]) / len];
+      const left = [d[1], -d[0]], right = [-d[1], d[0]];
+      if (side === 'left') return left;
+      if (side === 'right') return right;
+      const distToSeg = (X, A, B) => {
+        const ab = [B[0] - A[0], B[1] - A[1]], l2 = ab[0] * ab[0] + ab[1] * ab[1];
+        const t = l2 ? Math.max(0, Math.min(1, ((X[0] - A[0]) * ab[0] + (X[1] - A[1]) * ab[1]) / l2)) : 0;
+        return Math.hypot(X[0] - A[0] - ab[0] * t, X[1] - A[1] - ab[1] * t);
+      };
+      const hits = n => [0.1, 0.3, 0.5, 0.7, 0.9].reduce((sum, f) => {
+        const X = [P[0] + (Q[0] - P[0]) * f + n[0] * clearance, P[1] + (Q[1] - P[1]) * f + n[1] * clearance];
+        return sum + others.filter(([A, B]) => distToSeg(X, A, B) < clearance).length;
+      }, 0);
+      const hl = hits(left), hr = hits(right);
+      if (hl !== hr) return hl < hr ? left : right;
+      const M = [(P[0] + Q[0]) / 2 - centre[0], (P[1] + Q[1]) / 2 - centre[1]];
+      return left[0] * M[0] + left[1] * M[1] >= 0 ? left : right;
+    }
+
+    // Pairs of non-adjacent legs that cross, as [i, j] (the closing leg is index segments.length)
+    function freeCrossings(shape) {
+      const { pts } = segmentsToMm(shape);
+      const legs = pts.slice(1).map((Q, i) => [pts[i], Q]);
+      if (shape.closed && closingLeg(shape)) legs.push([pts[pts.length - 1], pts[0]]);
+      const cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      const meets = ([A, B], [C, D]) => {
+        const d1 = cross(C, D, A), d2 = cross(C, D, B), d3 = cross(A, B, C), d4 = cross(A, B, D);
+        return ((d1 > 1e-9 && d2 < -1e-9) || (d1 < -1e-9 && d2 > 1e-9)) && ((d3 > 1e-9 && d4 < -1e-9) || (d3 < -1e-9 && d4 > 1e-9));
+      };
+      const out = [], n = legs.length, wrap = shape.closed && n > 2;
+      for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+        if (wrap && i === 0 && j === n - 1) continue;   // first and closing leg share the start point
+        if (meets(legs[i], legs[j])) out.push([i, j]);
+      }
+      return out;
+    }
+
+    // Check a shape object (typed in, or read from a file). Structure problems → 'Not a shape file.';
+    // range problems → one plain message each. No limit on the number of legs.
+    function validateFree(obj) {
+      const bad = { ok: false, errors: ['Not a shape file.'] };
+      if (!obj || typeof obj !== 'object' || obj.version !== 1 || !Array.isArray(obj.segments) || !obj.segments.length) return bad;
+      if (typeof obj.startDir !== 'number' || !Number.isFinite(obj.startDir) || typeof obj.closed !== 'boolean') return bad;
+      if (obj.title !== undefined && typeof obj.title !== 'string') return bad;
+      if (obj.closeName !== undefined && obj.closeName !== null && typeof obj.closeName !== 'string') return bad;
+      for (const s of obj.segments) {
+        if (!s || typeof s !== 'object' || typeof s.len !== 'number' || !Number.isFinite(s.len)
+          || typeof s.bend !== 'number' || !Number.isFinite(s.bend) || !['left', 'right'].includes(s.turn)
+          || !(s.name === null || typeof s.name === 'string') || !FREE_SIDES.includes(s.side)) return bad;
+      }
+      const errors = [];
+      obj.segments.forEach((s, i) => {
+        const nm = freeLabel(obj, i) || `leg ${i + 1}`;
+        if (s.len < FREE_LEN_MIN || s.len > FREE_LEN_MAX) errors.push(`${nm}: length must be ${FREE_LEN_MIN} to ${FREE_LEN_MAX} mm.`);
+        if (i > 0 && (s.bend < 0 || s.bend > FREE_BEND_MAX)) errors.push(s.bend > FREE_BEND_MAX
+          ? `${nm}: a 180° bend folds the bar onto itself; use ${FREE_BEND_MAX}° or a hook.`
+          : `${nm}: bend must be 0 to ${FREE_BEND_MAX}°.`);
+      });
+      if (obj.closed && obj.segments.length < 3) errors.push('A closed shape needs at least 3 legs.');
+      // the computed closing leg follows the same rules as a typed one
+      const cl = obj.closed && obj.segments.length >= 3 ? closingLeg(obj) : null;
+      if (cl) {
+        const nm = `Closing leg ${freeLabel(obj, obj.segments.length) || ''}`.trim();
+        if (cl.len < FREE_LEN_MIN || cl.len > FREE_LEN_MAX) errors.push(`${nm} is ${Math.round(cl.len)} mm; it must be ${FREE_LEN_MIN} to ${FREE_LEN_MAX} mm.`);
+        if (Math.max(cl.bend, cl.startBend) > FREE_BEND_MAX + 1e-6) errors.push(`${nm} folds back onto the bar (${Math.round(Math.max(cl.bend, cl.startBend))}°); change the legs so the ends meet at ${FREE_BEND_MAX}° or less.`);
+      }
+      return { ok: errors.length === 0, errors };
+    }
+    /* freestyle-geom:end */
+
     // Application State
     const state = {
       shape: 'u-up', // u-up, u-down, l-up-left, l-down-left, l-up-right, l-down-right, straight
@@ -746,12 +978,12 @@
       'trap-tie': 'Trapezoid Tie (L1 … L6)',
       'circ-tie': 'Circular Tie (d, CD)',
       'link': 'Link, 135° Hooks Both Ends',
-      'span-break': 'Span Break at Column'
+      'span-break': 'Span Break at Column',
+      'free': 'Custom shape'
     };
 
     // DOM Elements
     const svgEl = document.getElementById('rebar-svg');
-    const shapeButtons = document.querySelectorAll('.shape-card');
     const activeShapeLabel = document.getElementById('active-shape-name');
 
     const numL1 = document.getElementById('num-l1');
@@ -792,21 +1024,54 @@
       return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
-    // Helper: Format string for labels (raw text; escaped where it is written into the SVG)
-    function getLabelText(key, lengthVal) {
-      const name = state.names[key] || key.toUpperCase();
-      if (state.format === 'tag') {
-        return name;
-      } else if (state.format === 'val') {
-        return `${lengthVal}`;
-      } else {
-        return `${name} = ${lengthVal}`;
+    // Helper: label text for a name and a length in the chosen format (raw text; escaped where it is written into the SVG)
+    function labelText(name, lengthVal) {
+      if (state.format === 'tag') return name;
+      if (state.format === 'val') return `${lengthVal}`;
+      return `${name} = ${lengthVal}`;
+    }
+    // Preset shapes name their legs l1 / l2 / l3
+    const getLabelText = (key, lengthVal) => labelText(state.names[key] || key.toUpperCase(), lengthVal);
+
+    // Label (and, with dims on, an aligned dimension 34 px off the side) for side P→Q; n = unit normal of the
+    // side to put it on. Shared by sloped preset legs and custom-shape legs. Empty text draws nothing.
+    function alignedLabel(P, Q, n, text, fs) {
+      if (!text) return '';
+      const c = state.colors, at = (A, v, k) => [A[0] + v[0] * k, A[1] + v[1] * k];
+      const line = (a, b) => `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c.dimColor}" stroke-width="${c.dimLineWidth}" stroke-linecap="round" />`;
+      let h = '';
+      if (state.showDims) {
+        const a = at(P, n, 34), b = at(Q, n, 34);
+        h += line(at(a, n, -14), at(a, n, 14)) + line(at(b, n, -14), at(b, n, 14)) + dimArrow(a[0], a[1], b[0], b[1]);
       }
+      const M = at([(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], n, 46), side = Math.abs(n[0]) > 0.35;
+      return h + svgText(M[0], M[1], text, fs,
+        side ? (n[0] < 0 ? 'end' : 'start') : 'middle', side ? 'central' : (n[1] < 0 ? 'auto' : 'hanging'));
     }
 
     // Helper: Update dimension visibility based on active shape
     function updateLegVisibility() {
       const s = state.shape;
+      const free = s === 'free';
+      document.getElementById('card-free').hidden = !free;
+      document.getElementById('stat-sides').hidden = !free;
+      document.getElementById('field-names').hidden = free;   // custom legs are named in their own rows
+      // a custom total is the plain sum of its legs (no bend deductions), so it is not called a cut length
+      document.getElementById('total-length-label').textContent = free ? 'Sum of legs' : 'Total cut length';
+      if (free) {
+        for (const id of ['card-legs', 'card-angle', 'card-cont', 'card-lx', 'card-stirrup']) document.getElementById(id).hidden = true;
+        document.getElementById('card-hooks').hidden = !isHookable(s);
+        // the total is a plain sum of the legs (closing leg included), not a cutting length
+        const f = state.free, cl = f.closed ? closingLeg(f) : null, bends = freeBends(f);
+        totalLengthVal.textContent = `${Math.round(f.segments.reduce((a, g) => a + g.len, 0) + (cl ? cl.len : 0))} mm`;
+        const list = bends.map(b => `${b}°`).join(', ');
+        const text = !bends.length ? '0 bends' : bends.length > 6 ? `${bends.length} bends` : `${bends.length} bend${bends.length > 1 ? 's' : ''} (${list})`;
+        totalBendsVal.textContent = isHookable(s) && state.hookType ? `${text} + 2 × ${state.hookType}° hooks` : text;
+        totalBendsVal.title = list;
+        document.getElementById('total-sides-val').textContent = f.segments.length + (cl ? 1 : 0);
+        return;
+      }
+      totalBendsVal.title = '';
       const cont = s.startsWith('cont-');
       document.getElementById('card-legs').hidden = cont;
       document.getElementById('card-angle').hidden = !isBendable(s);
@@ -885,7 +1150,8 @@
     // Which way a shape's legs point: 1 down, -1 up (straight bars count as up)
     const legsDown = s => s === 'u-down' || s.startsWith('l-down') || (s.startsWith('lx-') && !state.lxFlip);
     // Open single-line bars that can take end hooks
-    const isHookable = s => isBendable(s) || s === 'straight' || s === 'straight-3';
+    // (a custom shape takes hooks while it is open; a closed ring or tie has no free ends)
+    const isHookable = s => isBendable(s) || s === 'straight' || s === 'straight-3' || (s === 'free' && !state.free.closed);
     // Which side legs a bendable shape has, by length key; each has its own inclination
     const sideLegs = s => s.startsWith('u-') || s === 'crank' ? ['l1', 'l3'] : s.startsWith('l-') ? ['l1'] : [state.lxLeg];
     const angleOf = k => state[k === 'l1' ? 'angleL1' : 'angleL3'];
@@ -944,18 +1210,7 @@
       const L = legs.find(g => g.side < 0), Rt = legs.find(g => g.side > 0);
       const pathD = filletPath([...(L ? [L.E] : []), S, T, ...(Rt ? [Rt.E] : [])], R);
 
-      const line = (a, c) => `<line x1="${a[0]}" y1="${a[1]}" x2="${c[0]}" y2="${c[1]}" stroke="${colors.dimColor}" stroke-width="${colors.dimLineWidth}" stroke-linecap="round" />`;
-      // label (and, with dims on, an aligned dimension 34 px off the side) for side P→Q, n = side to put it on
-      const aligned = (P, Q, n, key) => {
-        let h = '';
-        if (state.showDims) {
-          const a = at(P, n, 34), c = at(Q, n, 34);
-          h += line(at(a, n, -14), at(a, n, 14)) + line(at(c, n, -14), at(c, n, 14)) + dimArrow(a[0], a[1], c[0], c[1]);
-        }
-        const M = at([(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], n, 46), side = Math.abs(n[0]) > 0.35;
-        return h + svgText(M[0], M[1], getLabelText(key, state[key]), fs,
-          side ? (n[0] < 0 ? 'end' : 'start') : 'middle', side ? 'central' : (n[1] < 0 ? 'auto' : 'hanging'));
-      };
+      const aligned = (P, Q, n, key) => alignedLabel(P, Q, n, getLabelText(key, state[key]), fs);
       // base label goes on the side away from the legs
       let nb = [-b[1], b[0]];
       if (nb[1] * vert > 0) nb = [-nb[0], -nb[1]];
@@ -989,7 +1244,10 @@
       let dimensionsHtml = '';
 
       // Determine bounding box allocations based on shape
-      if (state.shape === 'crank' || isBendable(state.shape) && (state.tiltL2 !== 0 || sideLegs(state.shape).some(k => angleOf(k) !== 90))) {
+      if (state.shape === 'free') {
+        ({ pathD, html: dimensionsHtml } = renderFree(R, fs));
+
+      } else if (state.shape === 'crank' || isBendable(state.shape) && (state.tiltL2 !== 0 || sideLegs(state.shape).some(k => angleOf(k) !== 90))) {
         ({ pathD, html: dimensionsHtml } = renderBentBar(R, fs, strokeW));
 
       } else if (state.shape === 'u-up' || state.shape === 'u-down') {
@@ -1393,6 +1651,7 @@
       `;
       if (isHookable(state.shape) && state.hookType) addEndHooks();
       cropToContent();
+      afterFreeRender();
     }
 
     // Hook on both free ends of the drawn bar: an arc of hookType° (radius ≥ bend radius) then a short tail.
@@ -1509,23 +1768,495 @@
     };
 
     // Event Listeners: Shape Selection
-    shapeButtons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        shapeButtons.forEach(b => { const on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
-        const was = state.shape;
-        state.shape = btn.dataset.shape;
-        // the cranked bar starts flat-45°-flat; leaving it puts the square-leg defaults back
-        if ((state.shape === 'crank') !== (was === 'crank')) setAngles(state.shape === 'crank' ? [0, 45, 0] : [90, 0, 90]);
-        const preset = stirrupPresets[state.shape];
-        if (preset) {
-          [state.stirrupCorner, state.stirrupHookLabel] = preset;
-          document.getElementById('stirrup-corner').value = preset[0];
-          document.getElementById('stirrup-hook-label').value = preset[1];
-        }
-        activeShapeLabel.textContent = shapeNames[state.shape];
-        renderDiagram();
-      });
+    // One delegated handler: saved custom tiles are added at runtime and would miss per-button listeners.
+    // Preset tiles and the "New shape" tile (shape free) carry data-shape; saved custom tiles carry data-custom.
+    document.getElementById('shape-selector').addEventListener('click', (e) => {
+      const btn = e.target.closest('.shape-card');
+      if (!btn) return;
+      if (btn.dataset.custom) openFree(freeShapes.find(s => s.id === btn.dataset.custom));
+      else if (btn.dataset.shape === 'free') {
+        const s = newFreeShape();
+        freeShapes.push(s);
+        persistFree(true);
+        openFree(s);
+      } else selectShape(btn.dataset.shape);
     });
+
+    function markActiveTile() {
+      document.querySelectorAll('#shape-selector .shape-card').forEach(b => {
+        const on = state.shape === 'free' ? b.dataset.custom === state.free.id : b.dataset.shape === state.shape;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on);
+      });
+    }
+
+    // Switching shape: the cranked bar starts flat-45°-flat; leaving it puts the square-leg defaults back
+    function enterShape(next) {
+      const was = state.shape;
+      state.shape = next;
+      if ((next === 'crank') !== (was === 'crank')) setAngles(next === 'crank' ? [0, 45, 0] : [90, 0, 90]);
+    }
+
+    function selectShape(shape) {
+      enterShape(shape);
+      const preset = stirrupPresets[shape];
+      if (preset) {
+        [state.stirrupCorner, state.stirrupHookLabel] = preset;
+        document.getElementById('stirrup-corner').value = preset[0];
+        document.getElementById('stirrup-hook-label').value = preset[1];
+      }
+      markActiveTile();
+      activeShapeLabel.textContent = shapeNames[shape];
+      renderDiagram();
+    }
+
+    // ---------- Custom ("free") shapes: FREESTYLE-IMPLEMENTATION.md ----------
+    const FREE_KEY = 'shape-diagram.custom.v1';
+    const freeLeg = (len, bend, turn) => ({ len, bend, turn, name: null, side: 'auto' });
+    const freeId = () => 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    let freeSel = -1;          // selected leg (row ↔ drawing highlight), -1 none
+    let freeLegsPx = [];       // last drawn legs in SVG units, for the overlay
+    let freeSideUsed = [];     // side each label ended up on ('left' / 'right'), for "flip"
+
+    // Only structurally sound shapes come back from storage; range problems are shown, not dropped
+    function loadFreeShapes() {
+      try {
+        const a = JSON.parse(localStorage.getItem(FREE_KEY) || '[]');
+        return Array.isArray(a) ? a.filter(s => s && typeof s.id === 'string' && validateFree(s).errors[0] !== 'Not a shape file.') : [];
+      } catch (err) { return []; }
+    }
+    const freeShapes = loadFreeShapes();
+
+    let freeSaveTimer = 0;
+    function persistFree(now) {
+      clearTimeout(freeSaveTimer);
+      const save = () => {
+        try { localStorage.setItem(FREE_KEY, JSON.stringify(freeShapes)); }
+        catch (err) { showToast("Couldn't save in this browser. Use Export JSON."); }
+        renderFreeTiles();
+      };
+      if (now) save(); else freeSaveTimer = setTimeout(save, 300);
+    }
+
+    function newFreeShape() {
+      let n = freeShapes.length + 1;
+      while (freeShapes.some(s => s.title === `Custom ${n}`)) n++;
+      return { version: 1, id: freeId(), title: `Custom ${n}`, closed: false, startDir: 270, closeName: null,
+        segments: [freeLeg(300, 0, 'left'), freeLeg(800, 90, 'left'), freeLeg(300, 90, 'left')] };
+    }
+
+    // Keep only the fields the model knows, so a file can't smuggle anything else into storage
+    function cleanFree(o, id) {
+      return { version: 1, id, title: (o.title || 'Imported shape').slice(0, 40), closed: o.closed, startDir: o.startDir,
+        closeName: typeof o.closeName === 'string' ? o.closeName.slice(0, 8) : null,
+        segments: o.segments.map(s => ({ len: s.len, bend: s.bend, turn: s.turn, name: typeof s.name === 'string' ? s.name.slice(0, 8) : null, side: s.side })) };
+    }
+
+    const slug = t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'custom';
+
+    function openFree(s) {
+      if (!s) return;
+      enterShape('free');
+      state.free = s;
+      freeSel = -1;
+      document.getElementById('free-del-confirm').hidden = true;
+      markActiveTile();
+      activeShapeLabel.textContent = s.title;
+      renderFreeForm();
+      renderDiagram();
+    }
+
+    // Any edit: redraw now, save (and refresh the tile thumbnail) a moment later; rows rebuilt only on structural edits
+    function freeChanged(structural) {
+      if (structural) renderFreeRows();
+      showFreeErrors();
+      renderDiagram();
+      persistFree();
+    }
+
+    // Path through px points; a closed shape starts and ends mid-way along leg 1 so every corner is rounded
+    function freePathD(pts, closed, r) {
+      if (!closed) return filletPath(pts, r);
+      const ring = Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]) < 1 ? pts.slice(0, -1) : pts;
+      const mid = [(ring[0][0] + ring[1][0]) / 2, (ring[0][1] + ring[1][1]) / 2];
+      return filletPath([mid, ...ring.slice(1), ring[0], mid], r);
+    }
+
+    // The drawing: schematic legs (angles exact), one label per named leg, closing leg from the mm geometry
+    function renderFree(R, fs) {
+      const f = state.free, n = f.segments.length;
+      const cl = f.closed ? closingLeg(f) : null;
+      const texts = f.segments.map((s, i) => { const nm = freeLabel(f, i); return nm ? labelText(nm, s.len) : ''; });
+      if (f.closed) { const nm = freeLabel(f, n); texts.push(cl && nm ? labelText(nm, Math.round(cl.len)) : ''); }
+      // shortest drawn leg ≈ its own label, so short legs never sit under a bigger label (capped for long formats)
+      const minPx = Math.min(250, Math.max(48, 1.2 * Math.max(0, ...texts.map(t => estLabelW(t, fs)))));
+      // many legs: shorter longest leg, so the whole bar stays a readable size next to its labels
+      const maxPx = Math.max(2 * minPx, Math.min(420, 2400 / n));
+      let { pts } = schematicPx(f, minPx, maxPx);
+      const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+      const dx = state.viewWidth / 2 - (Math.min(...xs) + Math.max(...xs)) / 2, dy = 260 - (Math.min(...ys) + Math.max(...ys)) / 2;
+      pts = pts.map(([x, y]) => [x + dx, y + dy]);
+      const legs = pts.slice(1).map((Q, i) => [pts[i], Q]);
+      if (f.closed) legs.push([pts[n], pts[0]]);      // drawn px-to-px: clamped legs never close by themselves
+      const centre = [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+
+      let html = '';
+      freeSideUsed = [];
+      legs.forEach(([P, Q], i) => {
+        if (!texts[i]) return;
+        const side = i < n ? f.segments[i].side : 'auto';
+        const nrm = labelNormal(P, Q, side, legs.filter((_, j) => j !== i), centre, Math.max(40, fs));
+        const left = labelNormal(P, Q, 'left', [], centre, 0);
+        freeSideUsed[i] = nrm[0] === left[0] && nrm[1] === left[1] ? 'left' : 'right';
+        html += alignedLabel(P, Q, nrm, texts[i], fs);
+      });
+      // The shape travels with every export, so an exported SVG can be opened for editing again
+      html += `<metadata id="free-shape">${escapeXml(JSON.stringify(f))}</metadata>`;
+      freeLegsPx = legs;
+      return { pathD: freePathD(pts, f.closed, R), html };
+    }
+
+    // Editor-only layer (outside #diagram-content, so the crop ignores it; exportSource strips .ui-only):
+    // a wide invisible hit line per leg, and the selected leg tinted
+    function drawFreeOverlay() {
+      svgEl.querySelector('#free-overlay')?.remove();
+      if (state.shape !== 'free') return;
+      const w = state.barThickness + 10;
+      const lines = freeLegsPx.map(([P, Q], i) =>
+        (i === freeSel ? `<line x1="${P[0]}" y1="${P[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="#008C1F" stroke-opacity=".35" stroke-width="${w}" stroke-linecap="round" pointer-events="none" />` : '')
+        + `<line data-seg="${i}" x1="${P[0]}" y1="${P[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="transparent" stroke-width="28" stroke-linecap="round" pointer-events="stroke" style="cursor:pointer" />`).join('');
+      svgEl.insertAdjacentHTML('beforeend', `<g id="free-overlay" class="ui-only">${lines}</g>`);
+    }
+
+    // Labels that overlap each other or sit on the bar: name them, each name flips that label's side
+    function checkFreeOverlap() {
+      const box = document.getElementById('free-overlap');
+      const f = state.free, texts = [...svgEl.querySelectorAll('#diagram-content > text')];
+      const owners = freeLegsPx.map((_, i) => i).filter(i => freeSideUsed[i]);
+      const rects = texts.map(t => t.getBBox());
+      const hit = new Set();
+      const inter = (a, b) => a.x + 2 < b.x + b.width && b.x + 2 < a.x + a.width && a.y + 2 < b.y + b.height && b.y + 2 < a.y + a.height;
+      rects.forEach((a, i) => {
+        rects.forEach((b, j) => { if (j > i && inter(a, b)) { hit.add(owners[i]); hit.add(owners[j]); } });
+        freeLegsPx.forEach(([P, Q]) => {
+          const steps = Math.ceil(Math.hypot(Q[0] - P[0], Q[1] - P[1]) / 4);
+          for (let k = 0; k <= steps; k++) {
+            const x = P[0] + (Q[0] - P[0]) * k / steps, y = P[1] + (Q[1] - P[1]) * k / steps;
+            if (x > a.x + 2 && x < a.x + a.width - 2 && y > a.y + 2 && y < a.y + a.height - 2) { hit.add(owners[i]); break; }
+          }
+        });
+      });
+      const list = [...hit].filter(i => i !== undefined).sort((a, b) => a - b);
+      box.hidden = !list.length;
+      box.replaceChildren();
+      if (!list.length) return;
+      box.append(`Labels overlap on ${list.map(i => freeLabel(f, i)).join(', ')}. Flip one: `);
+      for (const i of list) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'link-btn'; b.textContent = freeLabel(f, i);
+        b.addEventListener('click', () => {
+          const flip = freeSideUsed[i] === 'left' ? 'right' : 'left';
+          if (i < f.segments.length) f.segments[i].side = flip;
+          const sel = document.querySelector(`#free-rows [data-row="${i}"] select`);
+          if (sel) sel.value = flip;
+          freeChanged(false);
+        });
+        box.append(b, ' ');
+      }
+    }
+
+    function afterFreeRender() {
+      drawFreeOverlay();
+      if (state.shape === 'free') checkFreeOverlap();
+    }
+
+    // Clicking a leg in the drawing selects its row
+    svgEl.addEventListener('click', (e) => {
+      const hitLine = e.target.closest('#free-overlay [data-seg]');
+      if (!hitLine) return;
+      const i = Number(hitLine.dataset.seg);
+      selectFreeLeg(i);
+      const row = document.querySelector(`#free-rows [data-row="${i}"]`);
+      if (row) { row.scrollIntoView({ block: 'nearest' }); row.querySelector('.len')?.focus(); }
+    });
+
+    function selectFreeLeg(i) {
+      if (freeSel === i) return;
+      freeSel = i;
+      document.querySelectorAll('#free-rows .free-row').forEach(r => r.classList.toggle('sel', Number(r.dataset.row) === i));
+      drawFreeOverlay();
+    }
+
+    // Validation shown under the table; the drawing always uses the clamped values
+    function showFreeErrors(extra) {
+      const msg = document.getElementById('free-msg');
+      const errs = extra ? [extra] : validateFree(state.free).errors;
+      const crossing = freeCrossings(state.free).map(([i, j]) => `Legs ${freeLabel(state.free, i) || i + 1} and ${freeLabel(state.free, j) || j + 1} cross.`);
+      const all = [...errs, ...crossing];
+      msg.hidden = !all.length;
+      msg.textContent = all.join(' ');
+    }
+
+    // Number box: draw the clamped value while typing, write it back on blur / Enter; out-of-range shows the rule
+    function bindFreeNum(input, min, max, get, set, rule) {
+      input.value = get();
+      input.addEventListener('input', () => {
+        const v = Number(input.value);
+        if (input.value === '' || !Number.isFinite(v)) return;
+        set(Math.min(max, Math.max(min, v)));
+        showFreeErrors(v < min || v > max ? rule(v) : '');
+        renderDiagram();
+        persistFree();
+      });
+      input.addEventListener('change', () => { input.value = get(); showFreeErrors(); });
+    }
+
+    function iconBtn(icon, label, onClick, disabled) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'icon-btn'; b.title = label; b.setAttribute('aria-label', label); b.disabled = !!disabled;
+      b.innerHTML = `<svg class="ti" aria-hidden="true"><use href="#i-${icon}"/></svg>`;
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    // Rows are built with DOM APIs (names come from files and typing; never interpolated into HTML)
+    function renderFreeRows() {
+      const f = state.free, wrap = document.getElementById('free-rows'), n = f.segments.length;
+      const minLegs = f.closed ? 3 : 1;
+      wrap.replaceChildren();
+      f.segments.forEach((s, i) => {
+        const row = document.createElement('div');
+        row.className = 'free-row' + (i === freeSel ? ' sel' : '');
+        row.dataset.row = i;
+        row.addEventListener('focusin', () => selectFreeLeg(i));
+        row.addEventListener('mouseenter', () => selectFreeLeg(i));
+        row.addEventListener('keydown', (e) => {
+          if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+            e.preventDefault();
+            moveFreeLeg(i, e.key === 'ArrowUp' ? -1 : 1);
+          }
+        });
+
+        // line 1: name (auto / typed / blank) and length
+        const l1 = document.createElement('div'); l1.className = 'free-line';
+        const name = document.createElement('input');
+        name.type = 'text'; name.maxLength = 8; name.className = 'input free-name' + (s.name === null ? ' auto' : '');
+        name.value = freeLabel(f, i); name.placeholder = 'no label';
+        name.setAttribute('aria-label', `Name of leg ${i + 1}`);
+        name.addEventListener('input', () => {
+          s.name = name.value.trim();
+          name.classList.remove('auto');
+          freeChanged(false);
+        });
+        const auto = document.createElement('button');
+        auto.type = 'button'; auto.className = 'link-btn'; auto.textContent = 'auto';
+        auto.title = `Name it L${i + 1} again, numbered by position`;
+        auto.hidden = s.name === null;
+        auto.addEventListener('click', () => { s.name = null; freeChanged(true); });
+        name.addEventListener('input', () => { auto.hidden = false; });
+
+        const unit = document.createElement('span'); unit.className = 'unit grow-not';
+        const len = document.createElement('input');
+        len.type = 'number'; len.className = 'len'; len.min = FREE_LEN_MIN; len.max = FREE_LEN_MAX; len.step = 10;
+        len.setAttribute('aria-label', `Length of ${freeLabel(f, i) || 'leg ' + (i + 1)} in mm`);
+        bindFreeNum(len, FREE_LEN_MIN, FREE_LEN_MAX, () => s.len, v => { s.len = v; },
+          () => `${freeLabel(f, i) || 'Leg ' + (i + 1)}: length must be ${FREE_LEN_MIN} to ${FREE_LEN_MAX} mm.`);
+        len.addEventListener('keydown', (e) => {
+          if (e.key !== 'Enter') return;
+          len.dispatchEvent(new Event('change'));
+          document.querySelector(`#free-rows [data-row="${i + 1}"] .len`)?.focus();
+        });
+        const mm = document.createElement('em'); mm.textContent = 'mm';
+        unit.append(len, mm);
+        const spacer = document.createElement('span'); spacer.className = 'grow';
+        l1.append(name);
+
+        // bend + turn into this leg (leg 1 has none: its direction is "First leg points")
+        if (i === 0) {
+          const t = document.createElement('span'); t.className = 'hint nowrap'; t.textContent = 'first leg';
+          l1.append(t);
+        } else {
+          const bu = document.createElement('span'); bu.className = 'unit';
+          const bend = document.createElement('input');
+          bend.type = 'number'; bend.className = 'sm'; bend.min = 0; bend.max = FREE_BEND_MAX; bend.step = 5;
+          bend.setAttribute('aria-label', `Bend before ${freeLabel(f, i) || 'leg ' + (i + 1)} in degrees`);
+          bindFreeNum(bend, 0, FREE_BEND_MAX, () => s.bend, v => { s.bend = v; },
+            v => v > FREE_BEND_MAX ? `A 180° bend folds the bar onto itself; use ${FREE_BEND_MAX}° or a hook.` : `Bend must be 0 to ${FREE_BEND_MAX}°.`);
+          const deg = document.createElement('em'); deg.textContent = '°';
+          bu.append(bend, deg);
+          const turn = document.createElement('div'); turn.className = 'seg mini'; turn.setAttribute('role', 'group');
+          turn.setAttribute('aria-label', 'Turn direction');
+          for (const [dir, icon, label] of [['left', 'rotate', 'Turn left'], ['right', 'rotate-clockwise', 'Turn right']]) {
+            const b = document.createElement('button');
+            b.type = 'button'; b.className = 'seg-btn' + (s.turn === dir ? ' active' : '');
+            b.title = label; b.setAttribute('aria-label', label); b.setAttribute('aria-pressed', s.turn === dir);
+            b.innerHTML = `<svg class="ti" aria-hidden="true"><use href="#i-${icon}"/></svg>`;
+            b.addEventListener('click', () => {
+              s.turn = dir;
+              turn.querySelectorAll('.seg-btn').forEach(x => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); });
+              freeChanged(false);
+            });
+            turn.append(b);
+          }
+          l1.append(bu, turn);
+        }
+        l1.append(spacer, unit);
+
+        // line 2: name reset, label side, row actions
+        const l2 = document.createElement('div'); l2.className = 'free-line sub';
+        l2.append(auto);
+        const side = document.createElement('select');
+        side.className = 'select sm';
+        side.setAttribute('aria-label', 'Label side');
+        for (const [v, t] of [['auto', 'Label auto'], ['left', 'Label left'], ['right', 'Label right']]) side.add(new Option(t, v, false, s.side === v));
+        side.addEventListener('change', () => { s.side = side.value; freeChanged(false); });
+        const spacer2 = document.createElement('span'); spacer2.className = 'grow';
+        l2.append(side, spacer2,
+          iconBtn('arrow-up', 'Move up (Alt+↑)', () => moveFreeLeg(i, -1), i === 0),
+          iconBtn('arrow-down', 'Move down (Alt+↓)', () => moveFreeLeg(i, 1), i === n - 1),
+          iconBtn('row-insert-bottom', 'Insert a leg below', () => insertFreeLeg(i + 1)),
+          iconBtn('trash', 'Delete this leg', () => deleteFreeLeg(i), n <= minLegs));
+        row.append(l1, l2);
+        wrap.append(row);
+      });
+      const cl = f.closed ? closingLeg(f) : null, closing = document.getElementById('free-closing');
+      closing.hidden = !f.closed;
+      closing.textContent = !f.closed ? '' : cl
+        ? `Closing leg (auto): ${freeLabel(f, n) || 'no label'} = ${Math.round(cl.len)} mm, bends ${Math.round(cl.bend)}° and ${Math.round(cl.startBend)}°.`
+        : 'The legs already meet, so no closing leg is added.';
+    }
+
+    function insertFreeLeg(at) {
+      const prev = state.free.segments[at - 1];
+      state.free.segments.splice(at, 0, freeLeg(300, 90, prev ? prev.turn : 'left'));
+      freeSel = at;
+      freeChanged(true);
+      document.querySelector(`#free-rows [data-row="${at}"] .len`)?.focus();
+    }
+    function deleteFreeLeg(i) {
+      state.free.segments.splice(i, 1);
+      freeSel = -1;
+      freeChanged(true);
+    }
+    function moveFreeLeg(i, by) {
+      const segs = state.free.segments, j = i + by;
+      if (j < 0 || j >= segs.length) return;
+      [segs[i], segs[j]] = [segs[j], segs[i]];
+      freeSel = j;
+      freeChanged(true);
+      document.querySelector(`#free-rows [data-row="${j}"] .len`)?.focus();
+    }
+
+    // Whole card: title, first-leg direction, closed, rows
+    function renderFreeForm() {
+      const f = state.free;
+      document.getElementById('free-title').value = f.title;
+      document.querySelectorAll('#free-start .seg-btn').forEach(b => {
+        const on = Number(b.dataset.dir) === f.startDir;
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+      });
+      document.getElementById('free-closed').checked = f.closed;
+      renderFreeRows();
+      showFreeErrors();
+    }
+
+    document.getElementById('free-title').addEventListener('input', (e) => {
+      state.free.title = e.target.value.trim() || 'Untitled shape';
+      activeShapeLabel.textContent = state.free.title;
+      persistFree();
+    });
+    document.querySelectorAll('#free-start .seg-btn').forEach(b => b.addEventListener('click', () => {
+      state.free.startDir = Number(b.dataset.dir);
+      renderFreeForm();
+      freeChanged(false);
+    }));
+    document.getElementById('free-closed').addEventListener('change', (e) => {
+      if (e.target.checked && state.free.segments.length < 3) {
+        e.target.checked = false;
+        showFreeErrors('A closed shape needs at least 3 legs.');
+        return;
+      }
+      state.free.closed = e.target.checked;
+      freeChanged(true);
+    });
+    document.getElementById('free-add').addEventListener('click', () => insertFreeLeg(state.free.segments.length));
+    document.getElementById('free-dup').addEventListener('click', () => {
+      const copy = cleanFree(JSON.parse(JSON.stringify(state.free)), freeId());
+      copy.title = `${state.free.title} copy`.slice(0, 40);
+      freeShapes.push(copy);
+      persistFree(true);
+      openFree(copy);
+    });
+    // Delete asks inline (a browser confirm() would block the page)
+    document.getElementById('free-del').addEventListener('click', () => {
+      document.getElementById('free-del-name').textContent = state.free.title;
+      document.getElementById('free-del-confirm').hidden = false;
+    });
+    document.getElementById('free-del-no').addEventListener('click', () => { document.getElementById('free-del-confirm').hidden = true; });
+    document.getElementById('free-del-yes').addEventListener('click', () => {
+      freeShapes.splice(freeShapes.indexOf(state.free), 1);
+      persistFree(true);
+      selectShape('u-up');
+    });
+
+    function download(name, text, type) {
+      const url = URL.createObjectURL(new Blob([text], { type }));
+      const link = document.createElement('a');
+      link.href = url; link.download = name;
+      document.body.appendChild(link); link.click(); document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+    document.getElementById('free-export').addEventListener('click', () => {
+      download(`rebar-${slug(state.free.title)}.json`, JSON.stringify(state.free, null, 2), 'application/json');
+      showToast('Shape file downloaded');
+    });
+    // Import: a .json from Export JSON, or an SVG exported from here (only its <metadata> is read, never shown)
+    document.getElementById('free-import').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      let obj = null;
+      try {
+        const text = await file.text();
+        if (text.trimStart().startsWith('<')) {
+          const meta = new DOMParser().parseFromString(text, 'image/svg+xml').querySelector('metadata[id="free-shape"]');
+          if (!meta) return showFreeErrors('This SVG has no custom shape in it.');
+          obj = JSON.parse(meta.textContent);
+        } else obj = JSON.parse(text);
+      } catch (err) { return showFreeErrors('Not a shape file.'); }
+      const v = validateFree(obj);
+      if (!v.ok) return showFreeErrors(v.errors.join(' '));
+      const s = cleanFree(obj, freeId());
+      freeShapes.push(s);
+      persistFree(true);
+      openFree(s);
+      showToast(`Imported ${s.title}`);
+    });
+
+    // Saved shapes as tiles after "New shape", each with a small outline of the shape
+    function renderFreeTiles() {
+      const grid = document.getElementById('custom-tiles');
+      grid.querySelectorAll('[data-custom]').forEach(b => b.remove());
+      for (const s of freeShapes) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'shape-card';
+        b.dataset.custom = s.id;
+        b.title = s.title;
+        let svg = '';
+        try {
+          const { pts } = schematicPx(s, 8, 40);
+          const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+          const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0 || 1, h = Math.max(...ys) - y0 || 1;
+          const k = Math.min(48 / w, 28 / h), ox = (60 - w * k) / 2 - x0 * k, oy = (40 - h * k) / 2 - y0 * k;
+          svg = freePathD(pts.map(([x, y]) => [x * k + ox, y * k + oy]), s.closed, 2);
+        } catch (err) { /* a broken stored shape still gets a tile, just without the outline */ }
+        b.innerHTML = `<svg aria-hidden="true" viewBox="0 0 60 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${svg}"/></svg><span></span>`;
+        b.querySelector('span').textContent = s.title;
+        grid.append(b);
+      }
+      markActiveTile();
+    }
 
     // Synchronize number inputs & range sliders
     function syncInput(numEl, rangeEl, stateProp) {
@@ -1693,13 +2424,19 @@
       }, 2600);
     }
 
+    // The drawing as standalone SVG text, for all three exports. Editor-only overlays (.ui-only) are left out.
+    function exportSource() {
+      const clone = svgEl.cloneNode(true);
+      clone.querySelectorAll('.ui-only').forEach(e => e.remove());
+      clone.removeAttribute('class'); clone.removeAttribute('role'); clone.removeAttribute('aria-label');
+      let source = new XMLSerializer().serializeToString(clone);
+      if (!/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/.test(source)) source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      return source;
+    }
+
     // Export: Copy SVG code
     document.getElementById('btn-copy-svg').addEventListener('click', async () => {
-      const serializer = new XMLSerializer();
-      let source = serializer.serializeToString(svgEl);
-      if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
-        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
-      }
+      let source = exportSource();
 
       // Clipboard API reports real failures; fall back to execCommand (returns false on failure, never throws)
       const legacyCopy = () => {
@@ -1738,11 +2475,7 @@
 
     // Export: Download SVG
     document.getElementById('btn-download-svg').addEventListener('click', async () => {
-      const serializer = new XMLSerializer();
-      let source = serializer.serializeToString(svgEl);
-      if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
-        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
-      }
+      let source = exportSource();
       // Embed Inter so the file looks the same on machines without the font
       try {
         source = await embedLabelFont(source);
@@ -1754,7 +2487,7 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `rebar-${state.shape}-schedule.svg`;
+      link.download = state.shape === 'free' ? `rebar-${slug(state.free.title)}.svg` : `rebar-${state.shape}-schedule.svg`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -1783,8 +2516,7 @@
 
     // Export: Download 2000px High-Res PNG
     document.getElementById('btn-download-png').addEventListener('click', async () => {
-      const serializer = new XMLSerializer();
-      let svgStr = serializer.serializeToString(svgEl);
+      let svgStr = exportSource();
       try {
         svgStr = await embedLabelFont(svgStr);
       } catch (err) {
@@ -1811,7 +2543,8 @@
         const pngUrl = canvas.toDataURL('image/png');
         const link = document.createElement('a');
         link.href = pngUrl;
-        link.download = state.shape.startsWith('cont-')
+        link.download = state.shape === 'free' ? `rebar-${slug(state.free.title)}.png`
+        : state.shape.startsWith('cont-')
         ? `rebar-${state.shape}-${state.spans}span-${Math.min(state.bars, state.spans)}bar.png`
         : `rebar-${state.shape}-${state.l1}-${state.l2}.png`;
         document.body.appendChild(link);
@@ -1828,6 +2561,7 @@
 
     // Initial render
     window.onload = () => {
+      renderFreeTiles();
       renderDiagram();
       if (document.fonts) document.fonts.ready.then(cropToContent);
     };

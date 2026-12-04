@@ -7,6 +7,7 @@
   "main": "shape-diagram.mjs",
   "scripts": {
     "start": "node shape-diagram.mjs serve",
-    "check": "node shape-diagram.mjs selfcheck"
+    "check": "node shape-diagram.mjs selfcheck",
+    "check:free": "node freestyle.check.mjs"
   }
 }

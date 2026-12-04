@@ -62,6 +62,12 @@ function selfcheck() {
     ok(html.includes(`data-leg="${k}" data-angle="${home}"`), `inclination presets for ${k}`);
   }
 
+  // Custom (free) shapes: card, tile grid and status are wired by id; saved tiles are added at runtime with
+  // data-custom, so the only static data-shape="free" is the New tile (freestyle.check.mjs tests the geometry)
+  for (const id of ['card-free', 'custom-tiles', 'free-rows', 'free-closed', 'free-import', 'stat-sides', 'total-sides-val', 'field-names']) ok(ids.has(id), `custom shape #${id}`);
+  ok(shapeCards.filter(s => s === 'free').length === 1, 'exactly one New shape tile');
+  ok(/\/\* freestyle-geom:start \*\/[\s\S]+\/\* freestyle-geom:end \*\//.test(html), 'freestyle-geom block markers');
+
   console.log(`selfcheck ok (${n} checks)`);
 }
 
